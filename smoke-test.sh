@@ -12,4 +12,11 @@ adb exec-out screencap -p > screen.png
 echo SHOT_BEGIN
 base64 -w 120 screen.png | sed 's/^/SHOT:/'
 echo SHOT_END
+adb shell am force-stop com.pdftools.offline
+adb logcat -c
+adb shell am start -W -n com.pdftools.offline/.MainActivity --ez selftest true
+sleep 40
+adb logcat -d > log2.txt
+grep -E "SELFTEST|Uncaught|FATAL EXCEPTION" log2.txt || true
+grep -q "SELFTEST PASSED" log2.txt
 echo "APP OPENED OK"

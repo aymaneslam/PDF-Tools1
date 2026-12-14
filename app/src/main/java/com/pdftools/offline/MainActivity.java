@@ -68,6 +68,21 @@ public class MainActivity extends ComponentActivity {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
         return loader.shouldInterceptRequest(q.getUrl());
       }
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
+        Uri u = q.getUrl();
+        if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+        open(new Intent(Intent.ACTION_VIEW, u));
+        return true;
+      }
+      @Override public void onPageFinished(WebView v, String url) {
+        boolean debug = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (debug && getIntent().getBooleanExtra("selftest", false))
+          js("document.body.append(Object.assign(document.createElement('script'),{src:'selftest.js'}))");
+      }
+      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+        recreate();
+        return true;
+      }
     });
     web.setWebChromeClient(new WebChromeClient() {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
@@ -80,15 +95,53 @@ public class MainActivity extends ComponentActivity {
       }
     });
     getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-      @Override public void handleOnBackPressed() { moveTaskToBack(true); }
+      @Override public void handleOnBackPressed() {
+        web.evaluateJavascript("window.goBack&&goBack()", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+      }
     });
     web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+  }
+
+  @Override protected void onDestroy() {
+    web.destroy();
+    super.onDestroy();
+  }
+
+  private void open(Intent i) {
+    try { startActivity(i); }
+    catch (ActivityNotFoundException e) { android.widget.Toast.makeText(this, "لا يوجد تطبيق لفتح هذا", android.widget.Toast.LENGTH_SHORT).show(); }
   }
 
   private void js(String code) { web.evaluateJavascript(code, null); }
   private void error(Exception e) { js("onScanError(" + org.json.JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
 
   class Bridge {
+    @JavascriptInterface public void view() {
+      runOnUiThread(() -> {
+        if (outUri == null) return;
+        open(new Intent(Intent.ACTION_VIEW).setDataAndType(outUri, getContentResolver().getType(outUri))
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+      });
+    }
+    @JavascriptInterface public void share() {
+      runOnUiThread(() -> {
+        if (outUri == null) return;
+        Intent i = new Intent(Intent.ACTION_SEND).setType(getContentResolver().getType(outUri))
+            .putExtra(Intent.EXTRA_STREAM, outUri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        i.setClipData(ClipData.newRawUri("", outUri));
+        open(Intent.createChooser(i, "مشاركة"));
+      });
+    }
+    @JavascriptInterface public void bars(boolean dark) {
+      runOnUiThread(() -> {
+        int c = android.graphics.Color.parseColor(dark ? "#0B1220" : "#F8F9FF");
+        getWindow().setStatusBarColor(c);
+        getWindow().setNavigationBarColor(c);
+        getWindow().getDecorView().setBackgroundColor(c);
+        int light = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : light);
+      });
+    }
     @JavascriptInterface public void scan() {
       runOnUiThread(() -> {
         GmsDocumentScannerOptions o = new GmsDocumentScannerOptions.Builder()
