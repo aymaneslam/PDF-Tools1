@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -24,3 +26,9 @@ jobs:
         with:
           name: PdfTools-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk PDF-Tools.apk
+          gh release create "v1.0.${{ github.run_number }}" PDF-Tools.apk --title "PDF Tools 1.0.${{ github.run_number }}" --notes "Android 10+" --target "$GITHUB_SHA"
