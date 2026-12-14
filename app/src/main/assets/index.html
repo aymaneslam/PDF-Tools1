@@ -1,0 +1,308 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>document.documentElement.dir="rtl";document.documentElement.lang="ar"</script>
+<title>مركز أدوات PDF والصور</title>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<style>
+@font-face{font-family:Cairo;font-weight:400;src:url(lib/fonts/cairo-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:400;src:url(lib/fonts/cairo-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;font-weight:600;src:url(lib/fonts/cairo-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:600;src:url(lib/fonts/cairo-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;font-weight:800;src:url(lib/fonts/cairo-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:800;src:url(lib/fonts/cairo-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{--bg:#eef1f6;--panel:#fff;--ink:#14181f;--mute:#5b6472;--line:#d9dee7;--acc:#d92d20;--acc2:#b42318;--soft:#fdecea;--ok:#067647}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1218;--panel:#181c24;--ink:#eef0f4;--mute:#9aa3b2;--line:#2a303b;--acc:#f04438;--acc2:#d92d20;--soft:#2b1a19;--ok:#47cd89}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.6}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+aside{background:var(--panel);border-inline-end:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 18px}
+.logo{background:var(--acc);color:#fff;font-weight:800;border-radius:8px;padding:6px 9px;font-size:15px}
+.brand small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+nav h3{font-size:12px;color:var(--mute);margin:16px 10px 6px;font-weight:600}
+nav button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:start}
+nav button:hover{background:var(--bg)}
+nav button.on{background:var(--soft);color:var(--acc2);font-weight:800}
+nav button:focus-visible,.go:focus-visible,.dz:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+main{padding:32px clamp(16px,4vw,48px);max-width:860px;width:100%}
+h1{font-size:28px;margin:0}
+.sub{color:var(--mute);margin:2px 0 22px}
+.dz{display:block;border:2px dashed var(--line);border-radius:14px;background:var(--panel);padding:30px 16px;text-align:center;cursor:pointer;transition:.15s}
+.dz.drag,.dz:hover{border-color:var(--acc);background:var(--soft)}
+.dz span{display:block;color:var(--mute);font-size:13px}
+ul{list-style:none;padding:0;margin:14px 0}
+li{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li small{color:var(--mute)}
+li.sum{background:var(--soft);font-weight:600}li.sum button{width:auto;padding:0 12px}
+li button{border:0;background:var(--bg);color:var(--ink);border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:14px}
+li button:hover{background:var(--soft)}
+.op{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.op label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+.op input,.op select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.hint{grid-column:1/-1;color:var(--mute);font-size:13px;margin:0}
+.go{background:var(--acc);color:#fff;border:0;border-radius:10px;font:inherit;font-weight:800;font-size:16px;padding:13px 28px;cursor:pointer;width:100%}
+.go:hover{background:var(--acc2)}.go:disabled{opacity:.5;cursor:wait}
+#lg{margin-top:16px;font-size:14px}
+#lg div{padding:3px 0;color:var(--mute)}
+#lg .ok{color:var(--ok);font-weight:800}#lg .er{color:var(--acc);font-weight:800}
+#lg button{margin-top:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;border-radius:8px;padding:7px 14px;cursor:pointer}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (max-width:760px){
+.app{display:block}
+aside{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:auto;border:0;border-bottom:1px solid var(--line);padding:10px 12px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}nav h3{display:none}
+nav button{white-space:nowrap;width:auto;flex:none;padding:10px 14px;border:1px solid var(--line)}
+.brand{padding:0 0 8px}.brand small{display:none}
+main{padding:20px 14px 32px}h1{font-size:22px}.dz{padding:24px 12px}
+.op input,.op select{font-size:16px;min-height:44px}
+li button{width:40px;height:40px}li.sum button{padding:0 14px}
+.go{padding:15px;font-size:17px}
+#lg button{display:block;width:100%;margin:6px 0;min-height:44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="app">
+<aside>
+ <div class="brand"><span class="logo">PDF</span><div><b>مركز أدوات PDF والصور</b><small>كل المعالجة تتم على جهازك</small></div></div>
+ <nav id="nav"></nav>
+</aside>
+<main>
+ <h1 id="tt"></h1><p class="sub" id="td"></p>
+ <label class="dz" id="dz"><input type="file" id="fi" multiple hidden><b id="dzt">اسحب الملفات هنا أو اضغط للاختيار</b><span id="acc"></span></label>
+ <ul id="fl"></ul>
+ <div class="op" id="op"></div>
+ <button class="go" id="go">تنفيذ وتنزيل</button>
+ <div id="lg" aria-live="polite"></div>
+</main>
+</div>
+<script>
+const {PDFDocument,degrees,StandardFonts,rgb}=PDFLib;
+pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const nm=f=>f.name.replace(/\.[^.]+$/,'');
+const ab=f=>f.arrayBuffer();
+const ld=async f=>PDFDocument.load(await ab(f),{ignoreEncryption:true});
+const blob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+const all=n=>[...Array(n).keys()];
+function parts(s,n){
+  if(!s||!s.trim())return [all(n)];
+  const g=[];
+  s.split(/[,،]/).forEach(p=>{
+    const m=p.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if(!m)throw Error('صيغة الصفحات غير صحيحة: '+p);
+    let a=+m[1],b=+(m[2]||m[1]);if(a>b)[a,b]=[b,a];
+    const r=[];for(let i=a;i<=b;i++)if(i<=n&&i>=1)r.push(i-1);
+    if(r.length)g.push(r);
+  });
+  if(!g.length)throw Error('لا توجد صفحات مطابقة داخل الملف');
+  return g;
+}
+const rng=(s,n)=>parts(s,n).flat();
+async function sub(s,idx){const d=await PDFDocument.create();(await d.copyPages(s,idx)).forEach(p=>d.addPage(p));return d}
+async function toPng(f){const b=await createImageBitmap(f),c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0);return (await blob(c,'image/png')).arrayBuffer()}
+async function eachPage(f,scale,cb){
+  const p=await pdfjsLib.getDocument({data:await ab(f),cMapUrl:'lib/cmaps/',cMapPacked:true,standardFontDataUrl:'lib/standard_fonts/'}).promise;
+  for(let i=1;i<=p.numPages;i++){
+    const pg=await p.getPage(i),vp=pg.getViewport({scale}),c=document.createElement('canvas');
+    c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    await cb(c,i,p.numPages);
+  }
+}
+const PR={k:'r',l:'الصفحات (مثال: 1-3,5)',t:'text',v:''};
+const T={
+img:{g:'تحويل',ic:'🖼️',n:'صور إلى PDF',d:'حوّل الصور إلى ملف PDF واحد أو عدة ملفات.',acc:'image/*',
+ o:[{k:'g',l:'عدد الصور في كل ملف PDF',t:'number',v:1}],
+ async run(fs,o,say){const g=Math.max(1,+o.g||1),out=[];
+  for(let i=0;i<fs.length;i+=g){const d=await PDFDocument.create();
+   for(const f of fs.slice(i,i+g)){let im;
+    if(f.type=='image/jpeg')im=await d.embedJpg(await ab(f));
+    else if(f.type=='image/png')im=await d.embedPng(await ab(f));
+    else im=await d.embedPng(await toPng(f));
+    d.addPage([im.width,im.height]).drawImage(im,{x:0,y:0,width:im.width,height:im.height});}
+   out.push({name:nm(fs[i])+'_combined.pdf',data:await d.save()});say('تم تجهيز '+out.at(-1).name);}
+  return out;}},
+p2i:{g:'تحويل',ic:'📄',n:'PDF إلى صور',d:'استخرج كل صفحة من ملف PDF كصورة.',acc:'application/pdf',
+ o:[{k:'f',l:'صيغة الصور',t:'select',c:[['png','PNG (جودة عالية)'],['jpeg','JPG (حجم أصغر)']]}],
+ async run(fs,o,say){const out=[],ext=o.f=='jpeg'?'jpg':'png';
+  for(const f of fs){await eachPage(f,innerWidth<760?1.5:2,async(c,i,n)=>{out.push({name:`${nm(f)}_page_${i}.${ext}`,data:await blob(c,'image/'+o.f,.92)});say(`${f.name}: صفحة ${i} من ${n}`)})}
+  return out;}},
+mrg:{g:'تنظيم',ic:'🧩',n:'دمج ملفات PDF',d:'ادمج عدة ملفات في ملف واحد. رتّب الملفات بالأسهم.',acc:'application/pdf',o:[],
+ async run(fs,o,say){const d=await PDFDocument.create();
+  for(const f of fs){const s=await ld(f);(await d.copyPages(s,s.getPageIndices())).forEach(p=>d.addPage(p));say('تمت إضافة '+f.name)}
+  return [{name:'merged.pdf',data:await d.save()}];}},
+spl:{g:'تنظيم',ic:'✂️',n:'تقسيم PDF',d:'قسّم الملف إلى صفحات منفصلة أو إلى أجزاء حسب نطاقات.',acc:'application/pdf',
+ o:[{k:'m',l:'طريقة التقسيم',t:'select',c:[['each','كل صفحة في ملف مستقل'],['n','كل عدد معين من الصفحات'],['rng','حسب نطاقات أحددها']]},{k:'n',l:'عدد الصفحات في كل جزء',t:'number',v:2},{k:'r',l:'النطاقات: كل نطاق يصبح ملفا (مثال: 1-3,4-6,9)',t:'text',v:''}],
+ async run(fs,o,say){const out=[],c=Math.max(1,+o.n||1);
+  if(o.m=='rng'&&!o.r.trim())throw Error('اكتب النطاقات أولا، مثل 1-3,4-6');
+  for(const f of fs){const s=await ld(f),n=s.getPageCount();
+   const G=o.m=='each'?all(n).map(i=>[i]):o.m=='n'?all(Math.ceil(n/c)).map(j=>all(n).slice(j*c,j*c+c)):parts(o.r,n);
+   for(const g of G)out.push({name:`${nm(f)}_p${g[0]+1}${g.length>1?'-'+(g.at(-1)+1):''}.pdf`,data:await(await sub(s,g)).save()});
+   say(`${f.name}: ${n} صفحة ← ${G.length} ملف`)}
+  return out;}},
+ext:{g:'تنظيم',ic:'📑',n:'استخراج صفحات',d:'خذ صفحات محددة من كل ملف، مثل الصفحة الأولى فقط للطباعة.',acc:'application/pdf',
+ o:[{...PR,v:'1'},{k:'m',l:'الناتج',t:'select',c:[['one','ملف واحد يجمع كل الملفات'],['each','ملف لكل PDF']]}],
+ async run(fs,o,say){const out=[];let d=o.m=='one'?await PDFDocument.create():null;
+  for(const f of fs){const s=await ld(f),idx=rng(o.r,s.getPageCount());
+   if(d)(await d.copyPages(s,idx)).forEach(p=>d.addPage(p));
+   else out.push({name:nm(f)+'_extract.pdf',data:await(await sub(s,idx)).save()});
+   say('تمت معالجة '+f.name)}
+  if(d)out.push({name:'extracted.pdf',data:await d.save()});
+  return out;}},
+del:{g:'تنظيم',ic:'🗑️',n:'حذف صفحات',d:'احذف صفحات غير مطلوبة من الملفات.',acc:'application/pdf',
+ o:[{...PR,l:'الصفحات المراد حذفها (مثال: 2,4-5)',v:'2'}],
+ async run(fs,o,say){const out=[];
+  for(const f of fs){const s=await ld(f),n=s.getPageCount(),x=new Set(rng(o.r,n)),keep=all(n).filter(i=>!x.has(i));
+   if(!keep.length)throw Error('لا يمكن حذف كل صفحات '+f.name);
+   out.push({name:nm(f)+'_edited.pdf',data:await(await sub(s,keep)).save()});say('تمت معالجة '+f.name)}
+  return out;}},
+rot:{g:'تنظيم',ic:'🔄',n:'تدوير صفحات',d:'أدر كل الصفحات أو صفحات محددة.',acc:'application/pdf',
+ o:[{k:'a',l:'زاوية التدوير',t:'select',c:[['90','90° مع عقارب الساعة'],['180','180°'],['270','90° عكس عقارب الساعة']]},{...PR,l:'الصفحات (اتركها فارغة للكل)'}],
+ async run(fs,o,say){const out=[];
+  for(const f of fs){const s=await ld(f),P=s.getPages();
+   rng(o.r,P.length).forEach(i=>P[i].setRotation(degrees((P[i].getRotation().angle+ +o.a)%360)));
+   out.push({name:nm(f)+'_rotated.pdf',data:await s.save()});say('تمت معالجة '+f.name)}
+  return out;}},
+num:{g:'تحسين',ic:'🔢',n:'ترقيم الصفحات',d:'أضف رقم الصفحة أسفل كل صفحة.',acc:'application/pdf',
+ o:[{k:'p',l:'المكان',t:'select',c:[['c','المنتصف'],['l','اليسار'],['r','اليمين']]},{k:'f',l:'الشكل',t:'select',c:[['n','1'],['t','1 / 10']]},{k:'s',l:'يبدأ الترقيم من',t:'number',v:1}],
+ async run(fs,o,say){const out=[];
+  for(const f of fs){const s=await ld(f),ft=await s.embedFont(StandardFonts.Helvetica),P=s.getPages(),st=+o.s||1;
+   P.forEach((pg,i)=>{const {width}=pg.getSize(),t=o.f=='n'?''+(i+st):`${i+st} / ${P.length+st-1}`,w=ft.widthOfTextAtSize(t,11);
+    pg.drawText(t,{x:o.p=='c'?(width-w)/2:o.p=='l'?30:width-30-w,y:20,size:11,font:ft,color:rgb(.2,.2,.2)})});
+   out.push({name:nm(f)+'_numbered.pdf',data:await s.save()});say('تمت معالجة '+f.name)}
+  return out;}},
+cmp:{g:'تحسين',ic:'📉',n:'ضغط PDF',d:'قلّل حجم الملف بتحويل الصفحات إلى صور مضغوطة. النص لن يكون قابلا للتحديد بعدها.',acc:'application/pdf',
+ o:[{k:'q',l:'مستوى الضغط',t:'select',c:[['.7,1.5','جودة عالية'],['.55,1.2','متوسط'],['.4,1','أقصى ضغط']]}],
+ async run(fs,o,say){const [q,sc]=o.q.split(',').map(Number),out=[];
+  for(const f of fs){const d=await PDFDocument.create();
+   await eachPage(f,sc,async(c,i,n)=>{const im=await d.embedJpg(await(await blob(c,'image/jpeg',q)).arrayBuffer());
+    d.addPage([c.width/sc,c.height/sc]).drawImage(im,{x:0,y:0,width:c.width/sc,height:c.height/sc});say(`${f.name}: صفحة ${i} من ${n}`)});
+   const b=await d.save();say(`${f.name}: ${(f.size/1048576).toFixed(2)} MB ← ${(b.length/1048576).toFixed(2)} MB`);
+   out.push({name:nm(f)+'_compressed.pdf',data:b})}
+  return out;}}
+};
+let id,files=[];
+const sz=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const say=(m,c)=>{const e=document.createElement('div');if(c)e.className=c;e.textContent=m;$('#lg').append(e);e.scrollIntoView({block:'nearest'})};
+function buildNav(){
+  let h='',g='';
+  for(const [k,t] of Object.entries(T)){if(t.g!=g){g=t.g;h+=`<h3>${g}</h3>`}h+=`<button data-k="${k}"><span>${t.ic}</span>${t.n}</button>`}
+  $('#nav').innerHTML=h;
+}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.k)};
+function open(k){
+  id=k;files=files.filter(f=>T[k].acc=='image/*'?f.type.startsWith('image/'):f.type=='application/pdf'||/\.pdf$/i.test(f.name));const t=T[k];
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));
+  document.querySelector('nav button.on')?.scrollIntoView({inline:'center',block:'nearest'});$('#tt').textContent=t.n;$('#td').textContent=t.d;
+  $('#fi').accept=t.acc;$('#fi').value='';
+  $('#acc').textContent=t.acc=='image/*'?'صور JPG أو PNG أو WebP':'ملفات PDF';
+  $('#op').innerHTML=t.o.map(o=>`<div id="w_${o.k}"><label for="o_${o.k}">${o.l}</label>`+(o.t=='select'?`<select id="o_${o.k}">${o.c.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select>`:`<input id="o_${o.k}" type="${o.t}" value="${o.v??''}"${o.t=='number'?' min="1"':''}>`)+'</div>').join('');
+  vis();$('#lg').innerHTML='';list();
+}
+function vis(){const m=$('#o_m');if(id!='spl'||!m)return;$('#w_n').hidden=m.value!='n';$('#w_r').hidden=m.value!='rng'}
+$('#op').onchange=vis;
+function sum(){return files.length?`<li class="sum"><span class="n">تم اختيار ${files.length} ملف (${sz(files.reduce((t,f)=>t+f.size,0))})</span><button data-a="c" aria-label="مسح الكل">مسح الكل</button></li>`:''}
+function list(){
+  $('#fl').innerHTML=sum()+(id=='mrg'?files:[]).map((f,i)=>`<li><span class="n">${esc(f.name)}</span><small>${sz(f.size)}</small><button data-a="u" data-i="${i}" aria-label="أعلى">↑</button><button data-a="d" data-i="${i}" aria-label="أسفل">↓</button><button data-a="x" data-i="${i}" aria-label="إزالة">✕</button></li>`).join('');
+}
+$('#fl').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+  if(a=='c')files=[];else if(a=='x')files.splice(i,1);
+  else{const j=a=='u'?i-1:i+1;if(j>=0&&j<files.length)[files[i],files[j]]=[files[j],files[i]]}
+  list();
+};
+function add(fl){
+  const ok=[...fl].filter(f=>T[id].acc=='image/*'?f.type.startsWith('image/'):f.type=='application/pdf'||/\.pdf$/i.test(f.name));
+  if(ok.length<fl.length)say('تم تجاهل ملفات غير مناسبة لهذه الأداة','er');
+  ok.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
+  const k=f=>f.name+f.size+f.lastModified,have=new Set(files.map(k));files.push(...ok.filter(f=>!have.has(k(f))));list();
+}
+$('#fi').onchange=e=>{add(e.target.files);e.target.value=''};
+const dz=$('#dz');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));
+let ht;
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();clearTimeout(ht);dz.classList.remove('drag');if(e.dataTransfer.files.length)add(e.dataTransfer.files)});
+$('#nav').addEventListener('dragenter',e=>{const b=e.target.closest('button');clearTimeout(ht);if(b&&b.dataset.k!=id)ht=setTimeout(()=>open(b.dataset.k),350)});
+$('#nav').addEventListener('dragleave',()=>clearTimeout(ht));
+let DL=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+async function dl(b,n){
+  b=b instanceof Blob?b:new Blob([b]);
+  if(DL)return DL.save({filename:n,data:b});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function offer(b,n,label){
+  const x=document.createElement('button');x.textContent=label;x.style.marginInlineEnd='8px';
+  x.onclick=async()=>{try{await dl(b,n);x.textContent='تم الحفظ ✓'}catch(e){if(e&&e.code!='declined')say('تعذر الحفظ: '+(e.message||e.code),'er')}};
+  $('#lg').append(x);
+}
+async function deliver(out){
+  if(out.length>3){
+    say(`جاري ضغط ${out.length} ملف في ZIP...`);
+    const z=new JSZip();out.forEach(o=>z.file(o.name,o.data));
+    const zb=await z.generateAsync({type:'blob'});
+    say(`جاهز: ${out.length} ملف داخل ملف ZIP واحد`,'ok');
+    offer(zb,'Output_Files.zip','تنزيل ZIP');
+  }else{
+    say(`جاهز: ${out.length} ${out.length==1?'ملف':'ملفات'} بدون ضغط`,'ok');
+    out.forEach(o=>offer(o.data,o.name,'تنزيل '+o.name));
+  }
+}
+$('#go').onclick=async()=>{
+  if(!files.length)return say('اختر ملفات أولا','er');
+  const t=T[id],o={};t.o.forEach(x=>o[x.k]=$('#o_'+x.k).value);
+  $('#lg').innerHTML='';$('#go').disabled=true;
+  try{say('جاري المعالجة...');await deliver(await t.run(files,o,say))}
+  catch(e){say('تعذر التنفيذ: '+e.message,'er')}
+  $('#go').disabled=false;
+};
+if(matchMedia('(pointer:coarse)').matches)$('#dzt').textContent='اضغط لاختيار الملفات';
+
+/* ===== تصوير المستندات + الحفظ داخل تطبيق أندرويد ===== */
+const A=window.Android, scans=[];
+const b64=b=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.onerror=()=>j(x.error);x.readAsDataURL(b)});
+if(A)DL={async save({filename,data}){
+  const s=await b64(data);
+  if(!A.begin(filename))throw Error('تعذر إنشاء الملف');
+  for(let i=0;i<s.length;i+=524288)if(!A.chunk(s.slice(i,i+524288))){A.abort();throw Error('تعذر الكتابة')}
+  if(!A.end())throw Error('تعذر إنهاء الحفظ');
+}};
+T.scan={g:'تصوير',ic:'📷',n:'تصوير المستندات',d:'كل عملية تصوير = ملف PDF واحد (بصفحة أو أكثر)، ويُحفظ تلقائيا في التنزيلات.',acc:'application/pdf',o:[{k:'name',l:'اسم المستند (اختياري)',t:'text',v:''}]};
+function scanList(){
+  $('#fl').innerHTML=scans.map((f,i)=>`<li><span class="n">${esc(f.name)}</span><small>${sz(f.size)}</small><button data-s="${i}" aria-label="إزالة من القائمة">✕</button></li>`).join('')
+   +(scans.length?'<li class="sum"><span class="n">'+scans.length+' مستند</span><button data-s="use">استخدمها في الدمج</button></li>':'');
+}
+const openTool=open;
+open=k=>{openTool(k);const s=k=='scan';$('#dz').hidden=s;$('#go').textContent=s?'📷 صوّر مستند جديد':'تنفيذ وتنزيل';if(s)scanList()};
+$('#fl').addEventListener('click',e=>{
+  const v=e.target.closest('button')?.dataset.s;if(v===undefined)return;
+  if(v=='use'){files=[...scans];open('mrg')}else{scans.splice(+v,1);scanList()}
+});
+const run=$('#go').onclick;
+$('#go').onclick=()=>{
+  if(id!='scan')return run();
+  if(!A)return say('التصوير متاح داخل تطبيق أندرويد فقط','er');
+  $('#lg').innerHTML='';A.scan();
+};
+window.onScan=async()=>{
+  try{
+    const blobPdf=await(await fetch('scan/last.pdf?'+Date.now())).blob();
+    const d=new Date(),p=n=>String(n).padStart(2,'0');
+    const base=($('#o_name')?.value||'').trim().replace(/[\\/:*?"<>|]/g,'_')||`مستند_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+    const f=new File([blobPdf],base+'.pdf',{type:'application/pdf'});
+    scans.push(f);if(id=='scan')scanList();
+    await DL.save({filename:f.name,data:f});say('تم حفظ '+f.name+' في Download/PDF-Tools','ok');
+  }catch(e){say('تعذر الحفظ: '+e.message,'er')}
+};
+window.onScanError=m=>say('تعذر التصوير: '+m,'er');
+{const {scan,...rest}=T;for(const k in T)delete T[k];Object.assign(T,{scan},rest)}
+buildNav();open('scan');
+</script>
+
+
+</body></html>

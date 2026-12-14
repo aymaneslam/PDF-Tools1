@@ -1,0 +1,26 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle libraries for offline use
+        run: |
+          mkdir libs && cd libs
+          npm init -y >/dev/null
+          npm install pdf-lib@1.17.1 jszip@3.10.1 pdfjs-dist@3.11.174 @fontsource/cairo@5 --omit=optional --ignore-scripts
+          L=../app/src/main/assets/lib; mkdir -p $L/fonts
+          cp node_modules/pdf-lib/dist/pdf-lib.min.js node_modules/jszip/dist/jszip.min.js $L/
+          cp node_modules/pdfjs-dist/build/pdf.min.js node_modules/pdfjs-dist/build/pdf.worker.min.js $L/
+          cp -r node_modules/pdfjs-dist/cmaps node_modules/pdfjs-dist/standard_fonts $L/
+          for w in 400 600 800; do for s in arabic latin; do cp node_modules/@fontsource/cairo/files/cairo-$s-$w-normal.woff2 $L/fonts/; done; done
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PdfTools-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
