@@ -51,6 +51,7 @@ public class MainActivity extends ComponentActivity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    if (getActionBar() != null) getActionBar().hide();
     File scanDir = new File(getCacheDir(), "scan");
     scanDir.mkdirs();
     web = new WebView(this);

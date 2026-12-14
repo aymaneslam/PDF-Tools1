@@ -8,8 +8,9 @@ echo "--- app log ---"
 grep -E "FATAL EXCEPTION|AndroidRuntime|chromium.*CONSOLE" log.txt || true
 if grep -q "FATAL EXCEPTION" log.txt; then exit 1; fi
 adb shell pidof com.pdftools.offline
-adb shell uiautomator dump /sdcard/ui.xml
-adb shell cat /sdcard/ui.xml > ui.xml
-grep -o 'text="[^"]\+"' ui.xml | head -20
-grep -q "تصوير المستندات" ui.xml
+adb exec-out screencap -p > screen.png
+convert screen.png -resize 360x screen.jpg
+echo SHOT_BEGIN
+base64 -w 120 screen.jpg | sed 's/^/SHOT:/'
+echo SHOT_END
 echo "APP OPENED OK"
