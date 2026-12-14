@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><button id="back" aria-label="رجوع" hidden>→</button><h1 id="title">PDF Tools</h1></header>
+<header><button id="back" aria-label="رجوع" hidden>→</button><img id="mark" src="img/cloud.png" alt="Digitriex"><h1 id="title">PDF Tools</h1></header>
 <main>
  <section id="v_home">
-  <div class="hero"><b>كل أدوات PDF في مكان واحد</b><span>صوّر، ادمج، قسّم، واضغط ملفاتك على جهازك بدون رفعها لأي مكان.</span></div>
+  <div class="hero"><em>أعمال أذكى. أثر أكبر.</em><b>كل أدوات PDF في مكان واحد</b><span>صوّر، ادمج، قسّم، واضغط ملفاتك على جهازك بدون رفعها لأي مكان.</span></div>
   <nav id="nav"></nav>
   <footer dir="ltr">Developed with ❤️ by Digitriex</footer>
  </section>
@@ -22,25 +22,29 @@
   <button class="go" id="go">تنفيذ وتنزيل</button>
   <div id="lg" aria-live="polite"></div>
  </section>
+ <section id="v_docs" hidden><p class="sub">الملفات المحفوظة في Download/PDF-Tools</p><ul id="docs"></ul></section>
  <section id="v_about" hidden>
   <div class="card brandcard"><img src="img/digitriex.png" alt="Digitriex - Smarter Business. Greater Impact."><p>Created by Digitriex</p></div>
   <div class="card"><h2>PDF Tools</h2><p>الإصدار 1.0.0</p><p>تطبيق لتصوير المستندات وإدارة ملفات PDF والصور، وكل المعالجة تتم على جهازك.</p></div>
   <div class="card"><h2>Ayman Eslam</h2><p>صاحب شركة Digitriex</p><p dir="ltr">+20 100 408 0064</p>
    <a class="btn wa" href="https://wa.me/201004080064">تواصل عبر WhatsApp</a>
-   <a class="btn tel" href="tel:+201004080064">اتصال هاتفي</a></div>
+   <a class="btn tel" href="tel:+201004080064">اتصال هاتفي</a>
+   <a class="btn web" href="https://digitriex.lovable.app">موقع الشركة</a></div>
   <div class="card"><h2>المظهر</h2><div class="seg"><button data-theme-set="auto">تلقائي</button><button data-theme-set="light">فاتح</button><button data-theme-set="dark">غامق</button></div></div>
   <footer dir="ltr">Developed with ❤️ by Digitriex<br>© 2026 Digitriex. All Rights Reserved.</footer>
  </section>
 </main>
 <div id="snack" role="status" hidden><span></span><button id="s_open">فتح</button><button id="s_share">مشاركة</button></div>
 <div class="bar">
- <button data-go="home"><i>🏠</i>الرئيسية</button>
- <button data-go="scan"><i>📷</i>تصوير</button>
- <button data-go="about"><i>ℹ️</i>عن التطبيق</button>
+ <button data-go="home"><i data-ic="home"></i>الرئيسية</button>
+ <button data-go="scan"><i data-ic="scan"></i>تصوير</button>
+ <button data-go="docs"><i data-ic="docs"></i>ملفاتي</button>
+ <button data-go="about"><i data-ic="about"></i>عن التطبيق</button>
 </div>
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/jszip.min.js"></script>
 <script src="lib/pdf.min.js"></script>
+<script src="icons.js"></script>
 <script src="tools.js"></script>
 <script src="app.js"></script>
 <script src="ui.js"></script>

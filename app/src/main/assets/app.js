@@ -3,7 +3,7 @@ const sz=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
 const say=(m,c)=>{const e=document.createElement('div');if(c)e.className=c;e.textContent=m;$('#lg').append(e);e.scrollIntoView({block:'nearest'})};
 function buildNav(){
   let h='',g='';
-  for(const [k,t] of Object.entries(T)){if(t.g!=g){g=t.g;h+=`<h3>${g}</h3>`}h+=`<button data-k="${k}"><span>${t.ic}</span>${t.n}</button>`}
+  for(const [k,t] of Object.entries(T)){if(t.g!=g){g=t.g;h+=`<h3>${g}</h3>`}h+=`<button data-k="${k}"><span>${icon(k)}</span>${t.n}</button>`}
   $('#nav').innerHTML=h;
 }
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.k)};
@@ -56,6 +56,8 @@ function offer(b,n,label){
   $('#lg').append(x);
 }
 async function deliver(out){
+  const seen={};
+  for(const o of out){const n=seen[o.name]=(seen[o.name]||0)+1;if(n>1)o.name=o.name.replace(/(\.\w+)$/,`_${n}$1`)}
   if(out.length>3){
     say(`جاري ضغط ${out.length} ملف في ZIP...`);
     const z=new JSZip();out.forEach(o=>z.file(o.name,o.data));
@@ -86,13 +88,13 @@ if(A)DL={async save({filename,data}){
   if(!A.end())throw Error('تعذر إنهاء الحفظ');
   savedBar(filename);
 }};
-T.scan={g:'تصوير',ic:'📷',n:'تصوير المستندات',d:'كل عملية تصوير = ملف PDF واحد (بصفحة أو أكثر)، ويُحفظ تلقائيا في التنزيلات.',acc:'application/pdf',o:[{k:'name',l:'اسم المستند (اختياري)',t:'text',v:''}]};
+T.scan={g:'تصوير',n:'تصوير المستندات',d:'كل عملية تصوير = ملف PDF واحد (بصفحة أو أكثر)، ويُحفظ تلقائيا في التنزيلات.',acc:'application/pdf',o:[{k:'name',l:'اسم المستند (اختياري)',t:'text',v:''}]};
 function scanList(){
   $('#fl').innerHTML=scans.map((f,i)=>`<li><span class="n">${esc(f.name)}</span><small>${sz(f.size)}</small><button data-s="${i}" aria-label="إزالة من القائمة">✕</button></li>`).join('')
    +(scans.length?'<li class="sum"><span class="n">'+scans.length+' مستند</span><button data-s="use">استخدمها في الدمج</button></li>':'');
 }
 const openTool=open;
-open=k=>{openTool(k);const s=k=='scan';$('#dz').hidden=s;$('#go').textContent=s?'📷 صوّر مستند جديد':'تنفيذ وتنزيل';if(s)scanList()};
+open=k=>{openTool(k);const s=k=='scan';$('#dz').hidden=s;$('#go').innerHTML=s?icon('scan')+' صوّر مستند جديد':'تنفيذ وتنزيل';if(s)scanList()};
 $('#fl').addEventListener('click',e=>{
   const v=e.target.closest('button')?.dataset.s;if(v===undefined)return;
   if(v=='use'){files=[...scans];open('mrg')}else{scans.splice(+v,1);scanList()}

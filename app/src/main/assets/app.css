@@ -61,3 +61,19 @@ li.sum button{padding:0 16px}
 .seg button.on{background:var(--tint);color:var(--ontint);font-weight:800}
 footer{text-align:center;color:var(--mute);font-size:12px;padding:16px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+
+/* هوية Digitriex: كحلي وأزرق وبرتقالي، زجاجي مع توهج */
+:root{--pri:#1565ff;--accent:#ff8a00}
+:root[data-theme=dark]{--pri:#38bdf8;--onpri:#0b1220}
+header{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px)}
+#mark{height:30px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.hero{background:radial-gradient(120% 110% at 0 0,#38bdf866,transparent 55%),radial-gradient(90% 90% at 100% 100%,#ff8a0055,transparent 60%),#0b1220}
+.hero em{display:block;font-style:normal;color:#ff8a00;font-weight:800;font-size:13px}
+nav button{border:1px solid var(--line);background:var(--surf);box-shadow:0 4px 16px #1565ff14}
+nav button span{background:linear-gradient(135deg,#1565ff,#38bdf8);color:#fff;box-shadow:0 4px 14px #1565ff66}
+nav button:nth-of-type(even) span{background:linear-gradient(135deg,#ff8a00,#ffb347);box-shadow:0 4px 14px #ff8a0066}
+.bar i{height:28px;line-height:24px}
+.bar .on i{color:var(--pri)}
+#docs li{flex-wrap:wrap}#docs .n{min-width:100%}#docs small{flex:1}#docs button{padding:0 14px}
+.btn.web{background:var(--accent);color:#0b1220}

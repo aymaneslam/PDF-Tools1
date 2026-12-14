@@ -132,6 +132,38 @@ public class MainActivity extends ComponentActivity {
         open(Intent.createChooser(i, "مشاركة"));
       });
     }
+    private Uri uri(String id) {
+      return ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, Long.parseLong(id));
+    }
+    @JavascriptInterface public String list() {
+      org.json.JSONArray a = new org.json.JSONArray();
+      String[] cols = {MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.SIZE};
+      try (android.database.Cursor c = getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cols,
+          MediaStore.Downloads.RELATIVE_PATH + " LIKE ?", new String[]{Environment.DIRECTORY_DOWNLOADS + "/PDF-Tools%"},
+          MediaStore.Downloads.DATE_ADDED + " DESC")) {
+        while (c != null && c.moveToNext() && a.length() < 200)
+          a.put(new org.json.JSONObject().put("id", c.getString(0)).put("name", c.getString(1)).put("size", c.getLong(2)));
+      } catch (Exception ignored) {}
+      return a.toString();
+    }
+    @JavascriptInterface public void openFile(String id) {
+      runOnUiThread(() -> {
+        Uri u = uri(id);
+        open(new Intent(Intent.ACTION_VIEW).setDataAndType(u, getContentResolver().getType(u)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+      });
+    }
+    @JavascriptInterface public void shareFile(String id) {
+      runOnUiThread(() -> {
+        Uri u = uri(id);
+        Intent i = new Intent(Intent.ACTION_SEND).setType(getContentResolver().getType(u))
+            .putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        i.setClipData(ClipData.newRawUri("", u));
+        open(Intent.createChooser(i, "مشاركة"));
+      });
+    }
+    @JavascriptInterface public void deleteFile(String id) {
+      try { getContentResolver().delete(uri(id), null, null); } catch (Exception ignored) {}
+    }
     @JavascriptInterface public void bars(boolean dark) {
       runOnUiThread(() -> {
         int c = android.graphics.Color.parseColor(dark ? "#0B1220" : "#F8F9FF");
