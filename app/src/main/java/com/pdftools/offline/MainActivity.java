@@ -43,7 +43,7 @@ public class MainActivity extends ComponentActivity {
         GmsDocumentScanningResult res = GmsDocumentScanningResult.fromActivityResultIntent(r.getData());
         if (res == null || res.getPdf() == null) return;
         try (InputStream in = getContentResolver().openInputStream(res.getPdf().getUri())) {
-          File f = new File(getCacheDir(), "last.pdf");
+          File f = new File(new File(getCacheDir(), "scan"), "last.pdf");
           Files.copy(in, f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
           js("onScan()");
         } catch (IOException e) { error(e); }
@@ -51,11 +51,13 @@ public class MainActivity extends ComponentActivity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    File scanDir = new File(getCacheDir(), "scan");
+    scanDir.mkdirs();
     web = new WebView(this);
     web.setFitsSystemWindows(true);
     setContentView(web);
     WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-        .addPathHandler("/assets/scan/", new WebViewAssetLoader.InternalStoragePathHandler(this, getCacheDir()))
+        .addPathHandler("/assets/scan/", new WebViewAssetLoader.InternalStoragePathHandler(this, scanDir))
         .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
         .build();
     web.getSettings().setJavaScriptEnabled(true);
