@@ -22,6 +22,6 @@ for i in $(seq 1 200); do
   done
   if grep -qE "SELFTEST PASSED|SELFTEST FAILED|FATAL EXCEPTION" log2.txt; then break; fi
 done
-grep -E "SELFTEST|Uncaught|CONSOLE|FATAL EXCEPTION" log2.txt | head -80 || true
+grep -E "SELFTEST|Uncaught|CONSOLE|FATAL EXCEPTION|Fatal signal|[Rr]enderer|lowmemorykiller|ANR in|pdftools" log2.txt | tail -80 || true
 grep -q "SELFTEST PASSED" log2.txt
 echo "APP OPENED OK"

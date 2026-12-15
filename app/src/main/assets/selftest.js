@@ -1,7 +1,7 @@
 (async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const step=async(n,fn)=>{try{await fn();console.log('SELFTEST ok '+n)}catch(e){console.log('SELFTEST FAILED '+n+' '+(e.message||e));throw e}};
-  const snap=async n=>{console.log('SNAP '+n);await wait(5000)};
+  const step=async(n,fn)=>{console.log('SELFTEST start '+n);try{await Promise.race([fn(),wait(90000).then(()=>{throw Error('timeout')})]);console.log('SELFTEST ok '+n)}catch(e){console.log('SELFTEST FAILED '+n+' '+(e.message||e));throw e}};
+  const snap=async n=>{console.log('SNAP '+n);await wait(5000);console.log('SELFTEST after snap '+n)};
   try{
     const d=await PDFDocument.create();d.addPage([300,400]);d.addPage([300,400]);
     const c=document.createElement('canvas');c.width=900;c.height=300;const x=c.getContext('2d');
