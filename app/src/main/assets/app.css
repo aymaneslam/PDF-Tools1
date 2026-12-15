@@ -114,3 +114,6 @@ dialog button{display:block;width:100%;border:0;background:none;text-align:start
 .th .drag{touch-action:none;cursor:grab}.th.moving{outline:3px solid #ff8a00;opacity:.8}
 #pad{width:100%;aspect-ratio:5/2;background:#fff;border:2px dashed var(--line);border-radius:16px;touch-action:none}
 #extra .btn{margin-bottom:8px}
+nav{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.chips button{flex:none;padding:4px 10px}#folder{flex:1 1 96px;min-width:96px;padding:4px 10px}
+#docs button{min-width:44px;padding:0 10px}#docs small{flex:1 1 0;min-width:52px}
