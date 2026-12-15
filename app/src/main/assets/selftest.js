@@ -1,15 +1,32 @@
 (async()=>{
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const step=async(n,fn)=>{try{await fn();console.log('SELFTEST ok '+n)}catch(e){console.log('SELFTEST FAILED '+n+' '+(e.message||e));throw e}};
+  const snap=async n=>{console.log('SNAP '+n);await wait(5000)};
   try{
-    const d=await PDFDocument.create();d.addPage([200,200]);d.addPage([200,200]);
+    const d=await PDFDocument.create();d.addPage([300,400]);d.addPage([300,400]);
+    const c=document.createElement('canvas');c.width=900;c.height=300;const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,900,300);x.fillStyle='#000';x.font='80px sans-serif';x.fillText('DIGITRIEX 2026',60,180);
+    const png=await blob(c,'image/png'),img=new File([png],'selftest.png',{type:'image/png'});
+    const im=await d.embedPng(await png.arrayBuffer());d.getPages()[0].drawImage(im,{x:0,y:200,width:300,height:100});
     const pdf=new File([await d.save()],'selftest.pdf',{type:'application/pdf'});
-    const c=document.createElement('canvas');c.width=c.height=50;
-    const img=new File([await blob(c,'image/png')],'selftest.png',{type:'image/png'});
-    const opt={img:{g:1},p2i:{f:'png'},mrg:{},spl:{m:'each',n:2,r:''},ext:{r:'1',m:'one'},del:{r:'2'},rot:{a:'90',r:''},num:{p:'c',f:'t',s:1},cmp:{q:'.55,1.2'}};
-    for(const k in opt){
-      const out=await T[k].run(k=='img'?[img]:[pdf],opt[k],()=>{});
-      console.log('SELFTEST '+k+' files='+out.length+' bytes='+(out[0].data.size??out[0].data.length));
-    }
-    await DL.save({filename:'selftest.pdf',data:pdf});
+    const opt={img:{g:1},p2i:{f:'png'},mrg:{},spl:{m:'each',n:2,r:''},ext:{r:'1',m:'one'},del:{r:'2'},rot:{a:'90',r:''},num:{p:'c',f:'t',s:1},wm:{t:'سري Digitriex',o:'.3',a:'45'},cmp:{q:'.55,1.2'}};
+    for(const k in opt)await step(k,async()=>{const out=await T[k].run(k=='img'?[img]:[pdf],opt[k],()=>{});if(!(out[0].data.size??out[0].data.length))throw Error('empty')});
+    await step('org',async()=>{open('org');files=[pdf];list();for(let i=0;i<40&&document.querySelectorAll('.th').length<2;i++)await wait(250);await wait(500);await T.org.run([pdf])});
+    await snap('organize');
+    await step('sign',async()=>{open('sign');const p=$('#pad').getContext('2d');p.lineWidth=8;p.moveTo(100,200);p.bezierCurveTo(300,20,500,350,800,120);p.stroke();inked=true;await T.sign.run([pdf],{p:'last',x:'r'},()=>{})});
+    await step('ocr',async()=>{const t=await ocrRun([img],'ara+eng',()=>{});if(!/DIGITRIEX/i.test(t))throw Error('text='+t)});
+    await step('view',async()=>{await viewPdf(await ab(pdf),pdf.name);for(let i=0;i<40&&!$('.pg canvas');i++)await wait(250);if(!$('.pg canvas'))throw Error('no page');await snap('viewer');closeViewer()});
+    const find=n=>JSON.parse(Android.list()).find(f=>f.name==n);
+    await step('save',async()=>{await DL.save({filename:'st.pdf',data:pdf});if(!find('st.pdf'))throw Error('not listed')});
+    await step('lock',async()=>{await crypt(new File([pdf],'st.pdf'),'1234',true);if(!find('st_locked.pdf'))throw Error('missing')});
+    await step('unlock',async()=>{const f=find('st_locked.pdf');const locked=new File([await(await fetch('file/'+f.id)).blob()],'st_locked.pdf',{type:'application/pdf'});await crypt(locked,'1234',false);if(!find('st_locked_unlocked.pdf'))throw Error('missing')});
+    await step('files',async()=>{const id=find('st.pdf').id;if(!Android.rename(id,'renamed.pdf'))throw Error('rename');if(!Android.copy(id,'work'))throw Error('copy');if(!Android.move(id,'work'))throw Error('move')});
+    closeViewer();show('docs');await snap('files');
+    for(const f of JSON.parse(Android.list()))Android.deleteFile(f.id);
+    theme('dark');show('home');await snap('home_dark');
+    show('about');await snap('about_dark');
+    theme('light');show('home');await snap('home_light');
+    theme('auto');
     console.log('SELFTEST PASSED');
   }catch(e){console.log('SELFTEST FAILED '+e.message)}
 })();

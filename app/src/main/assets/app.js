@@ -1,4 +1,5 @@
 let id,files=[];
+const fits=(f,a)=>a.includes('image')&&f.type.startsWith('image/')||a.includes('pdf')&&(f.type=='application/pdf'||/\.pdf$/i.test(f.name));
 const sz=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
 const say=(m,c)=>{const e=document.createElement('div');if(c)e.className=c;e.textContent=m;$('#lg').append(e);e.scrollIntoView({block:'nearest'})};
 function buildNav(){
@@ -8,11 +9,11 @@ function buildNav(){
 }
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.k)};
 function open(k){
-  id=k;files=files.filter(f=>T[k].acc=='image/*'?f.type.startsWith('image/'):f.type=='application/pdf'||/\.pdf$/i.test(f.name));const t=T[k];
+  id=k;files=files.filter(f=>fits(f,T[k].acc));const t=T[k];
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));
 $('#tt').textContent=t.n;$('#td').textContent=t.d;
   $('#fi').accept=t.acc;$('#fi').value='';
-  $('#acc').textContent=t.acc=='image/*'?'صور JPG أو PNG أو WebP':'ملفات PDF';
+  $('#acc').textContent=t.acc=='image/*'?'صور JPG أو PNG أو WebP':t.acc.includes('image')?'ملفات PDF أو صور':'ملفات PDF';
   $('#op').innerHTML=t.o.map(o=>`<div id="w_${o.k}"><label for="o_${o.k}">${o.l}</label>`+(o.t=='select'?`<select id="o_${o.k}">${o.c.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select>`:`<input id="o_${o.k}" type="${o.t}" value="${o.v??''}"${o.t=='number'?' min="1"':''}>`)+'</div>').join('');
   vis();$('#lg').innerHTML='';list();
 }
@@ -29,7 +30,7 @@ $('#fl').onclick=e=>{
   list();
 };
 function add(fl){
-  const ok=[...fl].filter(f=>T[id].acc=='image/*'?f.type.startsWith('image/'):f.type=='application/pdf'||/\.pdf$/i.test(f.name));
+  const ok=[...fl].filter(f=>fits(f,T[id].acc));
   if(ok.length<fl.length)say('تم تجاهل ملفات غير مناسبة لهذه الأداة','er');
   ok.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
   const k=f=>f.name+f.size+f.lastModified,have=new Set(files.map(k));files.push(...ok.filter(f=>!have.has(k(f))));list();
@@ -56,6 +57,7 @@ function offer(b,n,label){
   $('#lg').append(x);
 }
 async function deliver(out){
+  if(!out.length)return;
   const seen={};
   for(const o of out){const n=seen[o.name]=(seen[o.name]||0)+1;if(n>1)o.name=o.name.replace(/(\.\w+)$/,`_${n}$1`)}
   if(out.length>3){
@@ -112,7 +114,7 @@ window.onScan=async()=>{
     const base=($('#o_name')?.value||'').trim().replace(/[\\/:*?"<>|]/g,'_')||`مستند_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
     const f=new File([blobPdf],base+'.pdf',{type:'application/pdf'});
     scans.push(f);if(id=='scan')scanList();
-    await DL.save({filename:f.name,data:f});say('تم حفظ '+f.name+' في Download/PDF-Tools','ok');
+    await DL.save({filename:f.name,data:f});say('تم حفظ '+f.name+' في Download/DigiScanner','ok');
   }catch(e){say('تعذر الحفظ: '+e.message,'er')}
 };
 window.onScanError=m=>say('تعذر التصوير: '+m,'er');

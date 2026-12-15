@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDF Tools</title>
+<title>DigiScanner</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><button id="back" aria-label="رجوع" hidden>→</button><img id="mark" src="img/cloud.png" alt="Digitriex"><h1 id="title">PDF Tools</h1></header>
+<header><button id="back" aria-label="رجوع" hidden>→</button><img id="mark" src="img/cloud.png" alt="Digitriex"><h1 id="title">DigiScanner</h1><button id="mode" aria-label="تبديل المظهر"></button></header>
 <main>
  <section id="v_home">
   <div class="hero"><em>أعمال أذكى. أثر أكبر.</em><b>كل أدوات PDF في مكان واحد</b><span>صوّر، ادمج، قسّم، واضغط ملفاتك على جهازك بدون رفعها لأي مكان.</span></div>
@@ -22,10 +22,17 @@
   <button class="go" id="go">تنفيذ وتنزيل</button>
   <div id="lg" aria-live="polite"></div>
  </section>
- <section id="v_docs" hidden><p class="sub">الملفات المحفوظة في Download/PDF-Tools</p><ul id="docs"></ul></section>
+ <section id="v_docs" hidden>
+  <input type="search" id="q" placeholder="ابحث في ملفاتك">
+  <div class="chips" id="chips"><button data-f="all" class="on">الكل</button><button data-f="recent">الأخيرة</button><button data-f="fav">المفضلة</button><select id="folder" aria-label="المجلد"></select></div>
+  <label class="btn tel">استيراد (الهاتف / Google Drive / OneDrive / Dropbox)<input type="file" id="imp" multiple hidden></label>
+  <div id="store" class="store"></div>
+  <ul id="docs"></ul>
+  <div id="selbar" class="selbar" hidden></div>
+ </section>
  <section id="v_about" hidden>
   <div class="card brandcard"><img src="img/digitriex.png" alt="Digitriex - Smarter Business. Greater Impact."><p>Created by Digitriex</p></div>
-  <div class="card"><h2>PDF Tools</h2><p>الإصدار 1.0.0</p><p>تطبيق لتصوير المستندات وإدارة ملفات PDF والصور، وكل المعالجة تتم على جهازك.</p></div>
+  <div class="card"><h2>DigiScanner</h2><p>الإصدار 1.0.0</p><p>تطبيق لتصوير المستندات وإدارة ملفات PDF والصور، وكل المعالجة تتم على جهازك.</p></div>
   <div class="card"><h2>Ayman Eslam</h2><p>صاحب شركة Digitriex</p><p dir="ltr">+20 100 408 0064</p>
    <a class="btn wa" href="https://wa.me/201004080064">تواصل عبر WhatsApp</a>
    <a class="btn tel" href="tel:+201004080064">اتصال هاتفي</a>
@@ -34,6 +41,7 @@
   <footer dir="ltr">Developed with ❤️ by Digitriex<br>© 2026 Digitriex. All Rights Reserved.</footer>
  </section>
 </main>
+<div id="viewer" hidden><div class="vh"><button id="v_close" aria-label="إغلاق">✕</button><b id="v_name"></b><button id="v_out" aria-label="تصغير">−</button><button id="v_in" aria-label="تكبير">+</button></div><div id="v_pages"></div></div>
 <div id="snack" role="status" hidden><span></span><button id="s_open">فتح</button><button id="s_share">مشاركة</button></div>
 <div class="bar">
  <button data-go="home"><i data-ic="home"></i>الرئيسية</button>
@@ -44,9 +52,12 @@
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/jszip.min.js"></script>
 <script src="lib/pdf.min.js"></script>
+<script src="lib/tess/tesseract.min.js"></script>
 <script src="icons.js"></script>
 <script src="tools.js"></script>
 <script src="app.js"></script>
 <script src="ui.js"></script>
+<script src="more.js"></script>
+<script src="library.js"></script>
 </body>
 </html>

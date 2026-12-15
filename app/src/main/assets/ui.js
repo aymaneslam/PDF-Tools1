@@ -4,7 +4,7 @@ function show(v){
   views.forEach(x=>$('#v_'+x).hidden=x!=v);
   $('#back').hidden=v=='home';$('#mark').hidden=v!='home';
   if(v=='docs')docList();
-  $('#title').textContent=v=='about'?'عن التطبيق':v=='docs'?'ملفاتي':v=='tool'?T[id].n:'PDF Tools';
+  $('#title').textContent=v=='about'?'عن التطبيق':v=='docs'?'ملفاتي':v=='tool'?T[id].n:'DigiScanner';
   document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.go==(v=='tool'?(id=='scan'?'scan':'home'):v)));
   scrollTo(0,0);
 }
