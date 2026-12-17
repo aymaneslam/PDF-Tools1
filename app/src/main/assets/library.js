@@ -1,4 +1,4 @@
-const nm=n=>{const i=n.lastIndexOf('.');return i>0?esc(n.slice(0,i))+'<bdi dir="ltr">'+esc(n.slice(i))+'</bdi>':esc(n)};
+const fname=n=>{const i=n.lastIndexOf('.');return i>0?esc(n.slice(0,i))+'<bdi dir="ltr">'+esc(n.slice(i))+'</bdi>':esc(n)};
 /* مدير الملفات: بحث، مفضلة، أخيرة، مجلدات، تحديد متعدد، حذف مع تراجع */
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||[];localStorage.setItem(k,JSON.stringify(v))}catch(e){return []}};
 let flt='all',fo='',items=[],sel=new Set(),pend=new Map(),folders=[];
@@ -10,7 +10,7 @@ const meta=f=>[sz(f.size),dateOf(f),folderOf(f)].filter(Boolean).map(esc).join('
 function rowHtml(f,full){
   const fav=store('fav').includes(f.id);
   return `<li data-i="${f.id}" class="row${sel.has(f.id)?' picked':''}"><i class="fi">${icon('file')}</i>
-   <div class="m"><span class="n" dir="auto">${nm(f.name)}</span><small>${meta(f)}</small></div>`+
+   <div class="m"><span class="n" dir="auto">${fname(f.name)}</span><small>${meta(f)}</small></div>`+
    (full?`<button data-a="fav" class="${fav?'star':''}" aria-label="${fav?'إزالة من المفضلة':'إضافة للمفضلة'}">${fav?'★':'☆'}</button><button data-a="more" aria-label="المزيد">${icon('more')}</button>`:'')+'</li>';
 }
 const visible=()=>items.filter(f=>!pend.has(f.id));
