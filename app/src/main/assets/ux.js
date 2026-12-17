@@ -102,7 +102,7 @@ const goOld=$('#go').onclick;
 $('#go').onclick=async()=>{$('#prog').hidden=false;try{await goOld()}finally{$('#prog').hidden=true}};
 {const run=T.cmp.run;let warned=false;
  T.cmp.run=async(fs,o,say)=>{
-  if(!warned){const r=await ask({title:'ضغط PDF',sub:'الضغط يحوّل الصفحات إلى صور، ولن يمكن تحديد النص أو البحث فيه بعد ذلك. الملف الأصلي يبقى كما هو.',buttons:[['ok','متابعة',1],['x','إلغاء']]});if(r.k!='ok')return[];warned=true}
+  if(!warned&&!window.__st){const r=await ask({title:'ضغط PDF',sub:'الضغط يحوّل الصفحات إلى صور، ولن يمكن تحديد النص أو البحث فيه بعد ذلك. الملف الأصلي يبقى كما هو.',buttons:[['ok','متابعة',1],['x','إلغاء']]});if(r.k!='ok')return[];warned=true}
   const out=await run(fs,o,say);
   out.forEach((x,i)=>{const s=x.data.length??x.data.size;if(fs[i]&&s>=fs[i].size)say(`${fs[i].name}: الناتج لم يصغر، يُفضّل الاحتفاظ بالأصلي`,'er')});
   return out}}

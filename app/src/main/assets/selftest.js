@@ -1,3 +1,4 @@
+window.__st=1;
 (async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const step=async(n,fn)=>{console.log('SELFTEST start '+n);try{await Promise.race([fn(),wait(90000).then(()=>{throw Error('timeout')})]);console.log('SELFTEST ok '+n)}catch(e){console.log('SELFTEST FAILED '+n+' '+(e.message||e));throw e}};
