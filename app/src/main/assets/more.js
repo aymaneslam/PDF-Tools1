@@ -1,7 +1,7 @@
 /* أدوات إضافية: عارض، ترتيب الصفحات، علامة مائية، توقيع، OCR، حماية */
 const pdfOpen=async data=>{
   const t=pdfjsLib.getDocument({data,cMapUrl:'lib/cmaps/',cMapPacked:true,standardFontDataUrl:'lib/standard_fonts/'});
-  t.onPassword=(set,why)=>{const p=prompt(why==2?'كلمة السر غير صحيحة، حاول مرة أخرى':'الملف محمي، اكتب كلمة السر');p===null?t.destroy():set(p)};
+  t.onPassword=async(set,why)=>{const r=await ask({title:'الملف محمي',sub:why==2?'كلمة السر غير صحيحة، حاول مرة أخرى':'اكتب كلمة السر لفتحه',value:'',type:'password',label:'كلمة السر',buttons:[['ok','فتح',1],['x','إلغاء']]});r.k=='ok'?set(r.v):t.destroy()};
   return t.promise;
 };
 async function pageImage(doc,i,width){

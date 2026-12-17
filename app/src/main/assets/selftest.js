@@ -21,7 +21,13 @@
     await step('lock',async()=>{await crypt(new File([pdf],'st.pdf'),'1234',true);if(!find('st_locked.pdf'))throw Error('missing')});
     await step('unlock',async()=>{const f=find('st_locked.pdf');const locked=new File([await(await fetch('file/'+f.id)).blob()],'st_locked.pdf',{type:'application/pdf'});await crypt(locked,'1234',false);if(!find('st_locked_unlocked.pdf'))throw Error('missing')});
     await step('files',async()=>{const id=find('st.pdf').id;if(!Android.rename(id,'renamed.pdf'))throw Error('rename');if(!Android.copy(id,'work'))throw Error('copy');if(!Android.move(id,'work'))throw Error('move')});
-    closeViewer();show('docs');await snap('files');
+    closeViewer();
+    await step('sheet',async()=>{const p=ask({title:'حفظ المستند',sub:'2 صفحة · 12 KB',label:'اسم المستند',value:'مستند_تجريبي',buttons:[['save','حفظ',1],['share','حفظ ومشاركة'],['x','تجاهل']]});await wait(400);await snap('sheet');$('#bs [data-k=save]').click();const r=await p;if(r.k!='save'||r.v!='مستند_تجريبي')throw Error('ask')});
+    await step('rows',async()=>{await DL.save({filename:'عقد العمل.pdf',data:pdf});show('docs');await wait(300);if(!document.querySelector('#docs li.row'))throw Error('no rows')});
+    await snap('files');
+    show('tools');await snap('tools');
+    show('home');await snap('home_files');
+    show('docs');
     for(const f of JSON.parse(Android.list()))Android.deleteFile(f.id);
     theme('dark');show('home');await snap('home_dark');
     show('about');await snap('about_dark');

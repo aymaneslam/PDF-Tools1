@@ -1,77 +1,126 @@
-/* مدير الملفات: بحث، مفضلة، أخيرة، مجلدات، تحديد متعدد */
+const nm=n=>{const i=n.lastIndexOf('.');return i>0?esc(n.slice(0,i))+'<bdi dir="ltr">'+esc(n.slice(i))+'</bdi>':esc(n)};
+/* مدير الملفات: بحث، مفضلة، أخيرة، مجلدات، تحديد متعدد، حذف مع تراجع */
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||[];localStorage.setItem(k,JSON.stringify(v))}catch(e){return []}};
-let flt='all',items=[],sel=new Set();
+let flt='all',fo='',items=[],sel=new Set(),pend=new Map(),folders=[];
 const fileUrl=i=>'file/'+i;
 const folderOf=f=>(f.path||'').replace(/^Download\/(DigiScanner|PDF-Tools)\/?/,'').replace(/\/$/,'');
+const isPdf=f=>/\.pdf$/i.test(f.name);
+const dateOf=f=>f.date?new Date(f.date*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'';
+const meta=f=>[sz(f.size),dateOf(f),folderOf(f)].filter(Boolean).map(esc).join(' · ');
+function rowHtml(f,full){
+  const fav=store('fav').includes(f.id);
+  return `<li data-i="${f.id}" class="row${sel.has(f.id)?' picked':''}"><i class="fi">${icon('file')}</i>
+   <div class="m"><span class="n" dir="auto">${nm(f.name)}</span><small>${meta(f)}</small></div>`+
+   (full?`<button data-a="fav" class="${fav?'star':''}" aria-label="${fav?'إزالة من المفضلة':'إضافة للمفضلة'}">${fav?'★':'☆'}</button><button data-a="more" aria-label="المزيد">${icon('more')}</button>`:'')+'</li>';
+}
+const visible=()=>items.filter(f=>!pend.has(f.id));
+function loadItems(){items=A?.list?JSON.parse(A.list()):[]}
 docList=function(){
-  items=A?.list?JSON.parse(A.list()):[];
+  loadItems();
   sel=new Set([...sel].filter(i=>items.some(f=>f.id==i)));
-  const folders=[...new Set(items.map(folderOf).filter(Boolean))].sort(),cur=$('#folder').value;
-  $('#folder').innerHTML='<option value="">كل المجلدات</option>'+folders.map(x=>`<option>${esc(x)}</option>`).join('');
-  $('#folder').value=folders.includes(cur)?cur:'';
-  if(A?.storage){const s=JSON.parse(A.storage()),mine=items.reduce((t,f)=>t+f.size,0),gb=b=>(b/1073741824).toFixed(1)+' GB';
-    $('#store').innerHTML=`<span>${items.length} ملف · ${sz(mine)}</span><span>المتاح ${gb(s.free)} من ${gb(s.total)}</span><progress max="${s.total}" value="${s.total-s.free}"></progress>`}
-  draw();
+  folders=[...new Set(visible().map(folderOf).filter(Boolean))].sort();
+  if(fo&&!folders.includes(fo))fo='';
+  if(A?.storage){const s=JSON.parse(A.storage()),mine=visible().reduce((t,f)=>t+f.size,0),gb=b=>(b/1073741824).toFixed(1)+' GB';
+    $('#store').innerHTML=`<span>${visible().length} ملف · ${sz(mine)}</span><span>المتاح ${gb(s.free)} من ${gb(s.total)}</span><progress max="${s.total}" value="${s.total-s.free}"></progress>`}
+  chips();draw();
 };
+function chips(){
+  $('#chips').innerHTML=[['all','الكل'],['recent','الأخيرة'],['fav','المفضلة']].map(([k,n])=>`<button data-f="${k}" class="${flt==k&&!fo?'on':''}">${n}</button>`).join('')+
+   folders.map(x=>`<button data-d="${esc(x)}" class="${fo==x?'on':''}">${icon('docs')} ${esc(x)}</button>`).join('');
+}
 function draw(){
-  const q=$('#q').value.trim().toLowerCase(),fav=store('fav'),rec=store('recent'),fo=$('#folder').value;
-  let list=items.filter(f=>f.name.toLowerCase().includes(q)&&(!fo||folderOf(f)==fo));
-  if(flt=='fav')list=list.filter(f=>fav.includes(f.id));
-  if(flt=='recent')list=rec.map(i=>list.find(f=>f.id==i)).filter(Boolean);
-  $('#docs').innerHTML=list.length?list.map(f=>`<li data-i="${f.id}" class="${sel.has(f.id)?'picked':''}">
-   <input type="checkbox" ${sel.has(f.id)?'checked':''} aria-label="تحديد"><span class="n" dir="auto">${esc(f.name)}</span>
-   <button data-a="fav" class="${fav.includes(f.id)?'star':''}" aria-label="المفضلة">${fav.includes(f.id)?'★':'☆'}</button>
-   <small>${sz(f.size)}${folderOf(f)?' · '+esc(folderOf(f)):''}</small>
-   <button data-a="open">فتح</button><button data-a="share">مشاركة</button><button data-a="more" aria-label="المزيد">⋯</button></li>`).join(''):'<li>لا توجد ملفات هنا</li>';
-  $('#selbar').hidden=!sel.size;
-  if(sel.size)$('#selbar').innerHTML=`<b>${sel.size}</b><button data-s="share">مشاركة</button><button data-s="merge">دمج</button><button data-s="move">نقل</button><button data-s="copy">نسخ</button><button data-s="del">حذف</button><button data-s="none">✕</button>`;
+  const q=$('#q').value.trim().toLowerCase(),fav=store('fav'),rec=store('recent');
+  let list=visible().filter(f=>f.name.toLowerCase().includes(q)&&(!fo||folderOf(f)==fo));
+  if(!fo&&flt=='fav')list=list.filter(f=>fav.includes(f.id));
+  if(!fo&&flt=='recent')list=rec.map(i=>list.find(f=>f.id==i)).filter(Boolean);
+  $('#docs').classList.toggle('selecting',sel.size>0);
+  $('#docs').innerHTML=list.length?list.map(f=>rowHtml(f,true)).join(''):
+   !visible().length?`<li class="empty"><i>${icon('file')}</i><b>لا توجد ملفات بعد</b><span>صوّر أول مستند أو استورد ملفاتك لتظهر هنا.</span><button class="go" data-a="scan">${icon('cam')} صوّر مستندًا</button></li>`
+   :`<li class="empty"><b>لا نتائج</b><span>جرّب كلمة أخرى أو اختر "الكل".</span></li>`;
+  $('#selbar').hidden=!sel.size;$('#fab').hidden=!fabOn();
+  if(sel.size)$('#selbar').innerHTML=`<b>${sel.size}</b><button data-s="share">مشاركة</button><button data-s="merge">دمج</button><button data-s="move">نقل</button><button data-s="copy">نسخ</button><button data-s="del">حذف</button><button data-s="none" aria-label="إلغاء التحديد">✕</button>`;
 }
 const touch=i=>store('recent',[i,...store('recent').filter(x=>x!=i)].slice(0,20));
-const getFile=async f=>new File([await(await fetch(fileUrl(f.id))).blob()],f.name,{type:/\.pdf$/i.test(f.name)?'application/pdf':''});
+const getFile=async f=>new File([await(await fetch(fileUrl(f.id))).blob()],f.name,{type:isPdf(f)?'application/pdf':''});
 async function openItem(f){
   touch(f.id);
-  if(/\.pdf$/i.test(f.name))await viewPdf(await ab(await getFile(f)),f.name);else A.openFile(f.id);
+  if(isPdf(f))await viewPdf(await ab(await getFile(f)),f.name);else A.openFile(f.id);
 }
-const askFolder=()=>prompt('اسم المجلد (اتركه فارغا للمجلد الرئيسي)',$('#folder').value);
-const sheet=document.createElement('dialog');document.body.append(sheet);
+/* حذف مع تراجع: يُخفى الملف فورا ويُحذف بعد 6 ثوان ما لم يتراجع المستخدم */
+function softDelete(ids){
+  const t=setTimeout(()=>commit(ids),6000);ids.forEach(i=>pend.set(i,t));sel.clear();docList();homeList?.();
+  toast(ids.length>1?`تم حذف ${ids.length} ملفات`:'تم حذف الملف',{act:'تراجع',fn:()=>{clearTimeout(t);ids.forEach(i=>pend.delete(i));docList();homeList?.()}});
+}
+function commit(ids){ids.forEach(i=>{if(pend.has(i)){A.deleteFile(i);pend.delete(i)}});}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)[...pend.keys()].forEach(i=>{clearTimeout(pend.get(i));A.deleteFile(i);pend.delete(i)})});
+const askFolder=async verb=>{
+  const r=await ask({title:verb,sub:folders.length?'المجلدات الحالية: '+folders.join('، '):'اتركه فارغًا للمجلد الرئيسي',label:'اسم المجلد',value:fo,buttons:[['ok','تأكيد',1],['x','إلغاء']]});
+  return r.k=='ok'?r.v:null;
+};
+const TOOLS_FOR_FILE=[['cmp','ضغط'],['spl','تقسيم'],['rot','تدوير'],['org','ترتيب الصفحات'],['ext','استخراج صفحات'],['del','حذف صفحات'],['wm','علامة مائية'],['sign','توقيع بخط اليد'],['num','ترقيم الصفحات'],['lock','حماية بكلمة سر'],['unlock','فك الحماية'],['ocr','استخراج النص OCR']];
+async function runAction(a,f){
+  try{
+    if(a=='open')return openItem(f);
+    if(a=='share'){touch(f.id);return A.shareFile(f.id)}
+    if(a=='rename'){
+      const ext=f.name.match(/\.\w+$/)?.[0]||'',r=await ask({title:'إعادة تسمية',label:'الاسم الجديد',value:f.name.slice(0,f.name.length-ext.length),buttons:[['ok','حفظ',1],['x','إلغاء']]});
+      if(r.k!='ok'||!r.v.trim())return;
+      if(!A.rename(f.id,r.v.trim()+ext))throw Error('تعذرت إعادة التسمية، ربما يوجد ملف بنفس الاسم');
+    }else if(a=='copy'||a=='move'){
+      const d=await askFolder(a=='copy'?'نسخ إلى مجلد':'نقل إلى مجلد');if(d===null)return;
+      if(!A[a](f.id,d))throw Error('تعذر تنفيذ العملية');
+    }else if(a=='print')return A.print(f.id);
+    else if(a=='export')return A.exportFile(f.id);
+    else if(a=='tools'){
+      const r=await ask({title:'أدوات PDF',sub:f.name,buttons:[...TOOLS_FOR_FILE.map(([k,n])=>[k,n]),['x','إلغاء']],list:1});
+      if(r.k=='x')return;files=[await getFile(f)];return open(r.k);
+    }else if(a=='del')return softDelete([f.id]);
+    docList();
+  }catch(err){toast(humanError(err))}
+}
 function actions(f){
-  const pdf=/\.pdf$/i.test(f.name);
-  sheet.innerHTML=`<b dir="auto">${esc(f.name)}</b>`+[['rename','إعادة تسمية'],['copy','نسخ إلى مجلد'],['move','نقل إلى مجلد'],...(pdf?[['print','طباعة'],['tool','فتح في أدوات PDF']]:[]),['export','تصدير (Drive وغيره)'],['del','حذف'],['x','إغلاق']].map(([a,n])=>`<button data-m="${a}">${n}</button>`).join('');
-  sheet.onclick=async e=>{
-    const a=e.target.dataset.m;if(!a)return;sheet.close();
-    try{
-      if(a=='rename'){let n=prompt('الاسم الجديد',f.name);if(!n?.trim())return;const ext=f.name.match(/\.\w+$/)?.[0]||'';n=n.trim();if(!n.toLowerCase().endsWith(ext.toLowerCase()))n+=ext;if(!A.rename(f.id,n))throw Error('تعذرت إعادة التسمية')}
-      else if(a=='copy'||a=='move'){const d=askFolder();if(d===null)return;if(!A[a](f.id,d))throw Error('تعذر تنفيذ العملية')}
-      else if(a=='print')A.print(f.id);
-      else if(a=='export')A.exportFile(f.id);
-      else if(a=='tool'){files=[await getFile(f)];return open('org')}
-      else if(a=='del'){if(!confirm('حذف هذا الملف نهائيا؟'))return;A.deleteFile(f.id)}
-      else return;
-      docList();
-    }catch(err){alert(err.message)}
-  };
-  sheet.showModal();
+  const fav=store('fav').includes(f.id);
+  ask({title:f.name,list:1,buttons:[['open','فتح'],['share','مشاركة'],...(isPdf(f)?[['tools','أدوات PDF ◂']]:[]),['rename','إعادة تسمية'],['move','نقل إلى مجلد'],['copy','نسخ إلى مجلد'],...(isPdf(f)?[['print','طباعة']]:[]),['export','تصدير (Drive وغيره)'],['fav',fav?'إزالة من المفضلة':'إضافة للمفضلة'],['del','حذف','',1],['x','إغلاق']]}).then(r=>{
+    if(r.k=='x')return;
+    if(r.k=='fav'){const v=store('fav');store('fav',fav?v.filter(x=>x!=f.id):[...v,f.id]);return draw()}
+    runAction(r.k,f);
+  });
 }
+/* ضغطة قصيرة = فتح، ضغطة مطوّلة = بدء التحديد */
+let lpT=null,lpDone=false;
+$('#docs').addEventListener('pointerdown',e=>{
+  const li=e.target.closest('li[data-i]');if(!li||e.target.closest('button'))return;
+  lpDone=false;clearTimeout(lpT);
+  lpT=setTimeout(()=>{lpDone=true;navigator.vibrate?.(20);sel.add(li.dataset.i);draw()},450);
+});
+['pointerup','pointercancel','pointermove','scroll'].forEach(ev=>$('#docs').addEventListener(ev,()=>clearTimeout(lpT),{passive:true}));
 $('#docs').onclick=e=>{
-  const li=e.target.closest('li[data-i]');if(!li)return;const f=items.find(x=>x.id==li.dataset.i),a=e.target.dataset.a;
-  if(e.target.type=='checkbox'){sel.has(f.id)?sel.delete(f.id):sel.add(f.id);return draw()}
+  if(lpDone){lpDone=false;return}
+  const b=e.target.closest('button');
+  if(b?.dataset.a=='scan')return $('#fab').click();
+  const li=e.target.closest('li[data-i]');if(!li)return;const f=items.find(x=>x.id==li.dataset.i),a=b?.dataset.a;
+  if(!f)return;
   if(a=='fav'){const v=store('fav');store('fav',v.includes(f.id)?v.filter(x=>x!=f.id):[...v,f.id]);return draw()}
-  if(a=='share'){touch(f.id);return A.shareFile(f.id)}
   if(a=='more')return actions(f);
-  openItem(f).catch(err=>alert('تعذر فتح الملف: '+err.message));
+  if(sel.size){sel.has(f.id)?sel.delete(f.id):sel.add(f.id);return draw()}
+  openItem(f).catch(err=>toast(humanError(err)));
 };
 $('#selbar').onclick=async e=>{
   const s=e.target.dataset.s;if(!s)return;const ids=[...sel];
   if(s=='share')return A.shareMany(ids.join(','));
-  if(s=='merge'){const pdfs=items.filter(f=>sel.has(f.id)&&/\.pdf$/i.test(f.name));sel.clear();files=await Promise.all(pdfs.map(getFile));return open('mrg')}
-  if(s=='move'||s=='copy'){const d=askFolder();if(d===null)return;ids.forEach(i=>A[s](i,d))}
-  if(s=='del'){if(!confirm(`حذف ${ids.length} ملف نهائيا؟`))return;ids.forEach(i=>A.deleteFile(i))}
+  if(s=='merge'){const pdfs=items.filter(f=>sel.has(f.id)&&isPdf(f));if(pdfs.length<2)return toast('اختر ملفين PDF على الأقل للدمج');sel.clear();files=await Promise.all(pdfs.map(getFile));return open('mrg')}
+  if(s=='move'||s=='copy'){const d=await askFolder(s=='copy'?'نسخ إلى مجلد':'نقل إلى مجلد');if(d===null)return;ids.forEach(i=>A[s](i,d))}
+  if(s=='del')return softDelete(ids);
   sel.clear();docList();
 };
-$('#q').oninput=draw;$('#folder').onchange=draw;
-$('#chips').onclick=e=>{const f=e.target.dataset.f;if(!f)return;flt=f;document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f==f));draw()};
+$('#q').oninput=draw;
+$('#chips').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d!==undefined){fo=fo==b.dataset.d?'':b.dataset.d}else{flt=b.dataset.f;fo=''}
+  chips();draw();
+};
 $('#imp').onchange=async e=>{
   const list=[...e.target.files];e.target.value='';
-  try{for(const f of list)await DL.save({filename:f.name,data:f})}catch(err){alert('تعذر الاستيراد: '+err.message)}
+  try{for(const f of list)await DL.save({filename:f.name,data:f})}catch(err){toast('تعذر الاستيراد: '+humanError(err))}
   docList();
 };

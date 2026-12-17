@@ -76,7 +76,7 @@ $('#go').onclick=async()=>{
   const t=T[id],o={};t.o.forEach(x=>o[x.k]=$('#o_'+x.k).value);
   $('#lg').innerHTML='';$('#go').disabled=true;
   try{say('جاري المعالجة...');await deliver(await t.run(files,o,say))}
-  catch(e){say('تعذر التنفيذ: '+e.message,'er')}
+  catch(e){say('تعذر التنفيذ: '+humanError(e),'er')}
   $('#go').disabled=false;
 };
 if(matchMedia('(pointer:coarse)').matches)$('#dzt').textContent='اضغط لاختيار الملفات';

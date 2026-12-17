@@ -164,13 +164,13 @@ public class MainActivity extends ComponentActivity {
     }
     @JavascriptInterface public String list() {
       org.json.JSONArray a = new org.json.JSONArray();
-      String[] cols = {MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.SIZE, MediaStore.Downloads.RELATIVE_PATH};
+      String[] cols = {MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.SIZE, MediaStore.Downloads.RELATIVE_PATH, MediaStore.Downloads.DATE_ADDED};
       String p = MediaStore.Downloads.RELATIVE_PATH;
       try (android.database.Cursor c = getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cols,
           p + " LIKE ? OR " + p + " LIKE ?", new String[]{ROOT + "%", Environment.DIRECTORY_DOWNLOADS + "/PDF-Tools%"},
           MediaStore.Downloads.DATE_ADDED + " DESC")) {
         while (c != null && c.moveToNext() && a.length() < 1000)
-          a.put(new org.json.JSONObject().put("id", c.getString(0)).put("name", c.getString(1)).put("size", c.getLong(2)).put("path", c.getString(3)));
+          a.put(new org.json.JSONObject().put("id", c.getString(0)).put("name", c.getString(1)).put("size", c.getLong(2)).put("path", c.getString(3)).put("date", c.getLong(4)));
       } catch (Exception ignored) {}
       return a.toString();
     }

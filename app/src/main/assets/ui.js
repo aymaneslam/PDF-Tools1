@@ -1,11 +1,11 @@
 /* التنقل، المظهر، وشاشة "عن التطبيق" */
-const views=['home','tool','docs','about'];
+const views=['home','tool','docs','tools','about'];
 function show(v){
   views.forEach(x=>$('#v_'+x).hidden=x!=v);
   $('#back').hidden=v=='home';$('#mark').hidden=v!='home';
   if(v=='docs')docList();
-  $('#title').textContent=v=='about'?'عن التطبيق':v=='docs'?'ملفاتي':v=='tool'?T[id].n:'DigiScanner';
-  document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.go==(v=='tool'?(id=='scan'?'scan':'home'):v)));
+  $('#title').textContent=v=='about'?'عن التطبيق':v=='tools'?'الأدوات':v=='docs'?'ملفاتي':v=='tool'?T[id].n:'DigiScanner';
+  document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.go==(v=='tool'?'tools':v)));
   scrollTo(0,0);
 }
 const openFull=open;
@@ -15,7 +15,7 @@ window.goBack=()=>{if($('#v_home').hidden){if(!$('#go').disabled)show('home');re
 $('#back').onclick=()=>goBack();
 document.querySelector('.bar').onclick=e=>{
   const g=e.target.closest('button')?.dataset.go;if(!g||$('#go').disabled)return;
-  g=='scan'?open('scan'):show(g);
+  show(g);
 };
 function docList(){
   const items=window.Android?.list?JSON.parse(Android.list()):[];
@@ -30,7 +30,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=icon(e.dataset.ic)
 function savedBar(name){
   if(!A||!A.share)return;
   $('#snack span').textContent='تم الحفظ: '+name;$('#snack').hidden=false;
-  clearTimeout(savedBar.t);savedBar.t=setTimeout(()=>$('#snack').hidden=true,8000);
+  clearTimeout(savedBar.t);savedBar.t=setTimeout(()=>$('#snack').hidden=true,5000);
 }
 $('#s_open').onclick=()=>A.view();
 $('#s_share').onclick=()=>A.share();

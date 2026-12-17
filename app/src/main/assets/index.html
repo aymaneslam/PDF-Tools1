@@ -7,12 +7,19 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><button id="back" aria-label="رجوع" hidden>→</button><img id="mark" src="img/cloud.png" alt="Digitriex"><h1 id="title">DigiScanner</h1><button id="mode" aria-label="تبديل المظهر"></button></header>
+<header><button id="back" aria-label="رجوع" hidden>→</button><img id="mark" src="img/cloud.png" alt="Digitriex"><h1 id="title">DigiScanner</h1><button id="mode" hidden></button><button id="gear" aria-label="الإعدادات"></button></header>
 <main>
  <section id="v_home">
-  <div class="hero"><em>أعمال أذكى. أثر أكبر.</em><b>كل أدوات PDF في مكان واحد</b><span>صوّر، ادمج، قسّم، واضغط ملفاتك على جهازك بدون رفعها لأي مكان.</span></div>
-  <nav id="nav"></nav>
+  <div class="hero"><em>أعمال أذكى. أثر أكبر.</em><b>أهلاً بك في DigiScanner</b><span>كل شيء يتم على جهازك، حتى بدون إنترنت.</span></div>
+  <h3 class="sec">آخر الملفات</h3><ul id="recent"></ul>
+  <h3 class="sec">أدوات سريعة</h3><div id="quick"></div>
+  <button class="btn tel" data-go="tools">كل الأدوات</button>
   <footer dir="ltr">Developed with ❤️ by Digitriex</footer>
+ </section>
+ <section id="v_tools" hidden>
+  <input type="search" id="tq" placeholder="ابحث عن أداة، مثل: دمج أو ضغط">
+  <nav id="nav"></nav>
+  <p id="tnone" class="sub" hidden>لا توجد أداة بهذا الاسم</p>
  </section>
  <section id="v_tool" hidden>
   <h2 id="tt" hidden></h2><p class="sub" id="td"></p>
@@ -20,12 +27,13 @@
   <ul id="fl"></ul>
   <div class="op" id="op"></div>
   <button class="go" id="go">تنفيذ وتنزيل</button>
+  <progress id="prog" hidden></progress>
   <div id="lg" aria-live="polite"></div>
  </section>
  <section id="v_docs" hidden>
   <input type="search" id="q" placeholder="ابحث في ملفاتك">
-  <div class="chips" id="chips"><button data-f="all" class="on">الكل</button><button data-f="recent">الأخيرة</button><button data-f="fav">المفضلة</button><select id="folder" aria-label="المجلد"></select></div>
-  <label class="btn tel">استيراد (الهاتف / Google Drive / OneDrive / Dropbox)<input type="file" id="imp" multiple hidden></label>
+  <div class="chips" id="chips"></div>
+  <label class="btn tel">استيراد ملفات من الهاتف أو السحابة<input type="file" id="imp" multiple hidden></label>
   <div id="store" class="store"></div>
   <ul id="docs"></ul>
   <div id="selbar" class="selbar" hidden></div>
@@ -43,11 +51,13 @@
 </main>
 <div id="viewer" hidden><div class="vh"><button id="v_close" aria-label="إغلاق">✕</button><b id="v_name"></b><button id="v_out" aria-label="تصغير">−</button><button id="v_in" aria-label="تكبير">+</button></div><div id="v_pages"></div></div>
 <div id="snack" role="status" hidden><span></span><button id="s_open">فتح</button><button id="s_share">مشاركة</button></div>
+<button id="fab" aria-label="تصوير مستند" hidden></button>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<dialog id="bs"></dialog>
 <div class="bar">
  <button data-go="home"><i data-ic="home"></i>الرئيسية</button>
- <button data-go="scan"><i data-ic="scan"></i>تصوير</button>
  <button data-go="docs"><i data-ic="docs"></i>ملفاتي</button>
- <button data-go="about"><i data-ic="about"></i>عن التطبيق</button>
+ <button data-go="tools"><i data-ic="org"></i>الأدوات</button>
 </div>
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/jszip.min.js"></script>
@@ -59,5 +69,6 @@
 <script src="ui.js"></script>
 <script src="more.js"></script>
 <script src="library.js"></script>
+<script src="ux.js"></script>
 </body>
 </html>
