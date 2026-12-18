@@ -58,7 +58,7 @@ const xml=s=>String(s).replace(/[&<>"\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,c
 async function textBlocks(pg,vp,fix){
   const [tc]=await Promise.all([pg.getTextContent({normalizeWhitespace:false}),pg.getOperatorList().catch(()=>null)]);
   const fonts={};
-  for(const k in tc.styles){try{fonts[k]=pg.commonObjs.get(k)?.name||''}catch(e){fonts[k]=''}}
+  for(const k in tc.styles){try{const f=pg.commonObjs.get(k);fonts[k]=(f?.name||f?.fallbackName||'')+(f?.bold?' Bold':'')+(f?.italic?' Italic':'')}catch(e){fonts[k]=''}}
   const its=[];
   for(const i of tc.items){
     if(typeof i.str!=='string'||!i.str.length||!i.transform)continue;
