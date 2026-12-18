@@ -40,6 +40,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
+          emulator-build: 11237101
           arch: x86_64
           target: google_apis
           script: bash smoke-test.sh
