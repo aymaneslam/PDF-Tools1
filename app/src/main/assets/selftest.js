@@ -15,10 +15,11 @@ window.__st=1;
     await step('org',async()=>{open('org');files=[pdf];list();for(let i=0;i<40&&document.querySelectorAll('.th').length<2;i++)await wait(250);await wait(500);await T.org.run([pdf])});
     await snap('organize');
     await step('sign',async()=>{open('sign');const p=$('#pad').getContext('2d');p.lineWidth=8;p.moveTo(100,200);p.bezierCurveTo(300,20,500,350,800,120);p.stroke();inked=true;await T.sign.run([pdf],{p:'last',x:'r'},()=>{})});
-    await step('p2w',async()=>{const d2=await PDFDocument.create(),fo=await d2.embedFont(StandardFonts.HelveticaBold);d2.addPage([400,300]).drawText('Hello Digitriex',{x:40,y:200,size:24,font:fo});
+    await step('p2w',async()=>{const d2=await PDFDocument.create(),fo=await d2.embedFont(StandardFonts.HelveticaBold);const pg2=d2.addPage([400,300]);pg2.drawText('Hello Digitriex',{x:40,y:200,size:24,font:fo});pg2.drawImage(await d2.embedPng(await png.arrayBuffer()),{x:40,y:60,width:180,height:60});
       const tp=new File([await d2.save()],'t.pdf',{type:'application/pdf'});
       const rd=async o=>{const out=await T.p2w.run([tp],o,()=>{});const z=await JSZip.loadAsync(out[0].data);return z.file('word/document.xml').async('string')};
       const x=await rd({m:'text',l:'eng',f:'1'});if(!/Hello Digitriex/.test(x))throw Error('text docx: '+x.slice(-300));
+      if(!/<w:drawing>/.test(x))throw Error('image lost');
       try{const dd=await pdfOpen(await ab(tp)),pg=await dd.getPage(1);await pg.getOperatorList();const tc=await pg.getTextContent();for(const k in tc.styles){let o;try{o=pg.commonObjs.get(k)}catch(e){o='ERR '+e.message}console.log('SELFTEST info font '+k+' '+JSON.stringify(tc.styles[k])+' obj='+(o&&typeof o=='object'?Object.keys(o).join(',')+' name='+o.name+' bold='+o.bold+' fb='+o.fallbackName+' ld='+o.loadedName:o))}}catch(e){console.log('SELFTEST info err '+e.message)}
       console.log('SELFTEST info bold='+/<w:b\/>/.test(x));
       if(fixArabic('ال')!=='لا')throw Error('fix');

@@ -56,7 +56,8 @@ const xml=s=>String(s).replace(/[&<>"\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,c
 
 /* ---- استخراج الكتل من صفحة PDF (نص حقيقي) ---- */
 async function textBlocks(pg,vp,fix){
-  const [tc]=await Promise.all([pg.getTextContent({normalizeWhitespace:false}),pg.getOperatorList().catch(()=>null)]);
+  try{await pg.getOperatorList()}catch(e){}
+  const tc=await pg.getTextContent({normalizeWhitespace:false});
   const fonts={};
   for(const k in tc.styles){try{const f=pg.commonObjs.get(k);fonts[k]=(f?.name||f?.fallbackName||'')+(f?.bold?' Bold':'')+(f?.italic?' Italic':'')}catch(e){fonts[k]=''}}
   const its=[];
