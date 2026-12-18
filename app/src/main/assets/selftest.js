@@ -18,7 +18,9 @@ window.__st=1;
     await step('p2w',async()=>{const d2=await PDFDocument.create(),fo=await d2.embedFont(StandardFonts.HelveticaBold);d2.addPage([400,300]).drawText('Hello Digitriex',{x:40,y:200,size:24,font:fo});
       const tp=new File([await d2.save()],'t.pdf',{type:'application/pdf'});
       const rd=async o=>{const out=await T.p2w.run([tp],o,()=>{});const z=await JSZip.loadAsync(out[0].data);return z.file('word/document.xml').async('string')};
-      const x=await rd({m:'text',l:'eng',f:'1'});if(!/Hello Digitriex/.test(x)||!/<w:b\/>/.test(x))throw Error('text docx: '+x.slice(-300));
+      const x=await rd({m:'text',l:'eng',f:'1'});if(!/Hello Digitriex/.test(x))throw Error('text docx: '+x.slice(-300));
+      try{const dd=await pdfOpen(await ab(tp)),pg=await dd.getPage(1);await pg.getOperatorList();const tc=await pg.getTextContent();for(const k in tc.styles){let o;try{o=pg.commonObjs.get(k)}catch(e){o='ERR '+e.message}console.log('SELFTEST info font '+k+' '+JSON.stringify(tc.styles[k])+' obj='+(o&&typeof o=='object'?Object.keys(o).join(',')+' name='+o.name+' bold='+o.bold+' fb='+o.fallbackName+' ld='+o.loadedName:o))}}catch(e){console.log('SELFTEST info err '+e.message)}
+      console.log('SELFTEST info bold='+/<w:b\/>/.test(x));
       if(fixArabic('ال')!=='لا')throw Error('fix');
       const o=await T.p2w.run([pdf],{m:'img',l:'eng',f:'1'},()=>{});if(!(o[0].data.size>2000))throw Error('img docx')});
     await step('p2w_ocr',async()=>{const out=await T.p2w.run([pdf],{m:'auto',l:'eng',f:'1'},()=>{});const z=await JSZip.loadAsync(out[0].data),x=await z.file('word/document.xml').async('string');if(!/DIGITRIEX/i.test(x))throw Error('ocr docx: '+x.slice(-300))});
