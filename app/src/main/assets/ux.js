@@ -30,7 +30,7 @@ function humanError(e){
 /* ---- التنقل ---- */
 let cur='home',prev='home';
 const showBase=show;
-show=v=>{if(v!=cur){prev=cur;cur=v}showBase(v);$('#fab').hidden=!fabOn();$('#gear').hidden=v=='about';if(v=='home')homeList()};
+show=v=>{if(v!=cur){prev=cur;cur=v}showBase(v);$('#fab').hidden=!fabOn();$('#gear').hidden=v=='about'||v=='settings';if(v=='home')homeList()};
 const fabOn=()=>['home','docs','tools'].includes(cur)&&!sel.size;
 const goBackOld=window.goBack;
 window.goBack=()=>{
@@ -42,7 +42,7 @@ window.goBack=()=>{
 };
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(!$('#go').disabled)show(b.dataset.go)});
 document.querySelector('.bar').onclick=null;
-$('#gear').innerHTML=icon('tune');$('#gear').onclick=()=>show('about');
+$('#gear').innerHTML=icon('tune');$('#gear').onclick=()=>show('settings');
 $('#fab').innerHTML=icon('cam');
 
 /* ---- التصوير بضغطة واحدة ثم شاشة حفظ ---- */
@@ -64,13 +64,13 @@ window.onScan=async()=>{
 window.onScanError=m=>toast(/cancel/i.test(m||'')?'تم إلغاء التصوير':'تعذر فتح الماسح. حدّث خدمات Google Play وتأكد من الإنترنت أول مرة.',{ms:6000});
 
 /* ---- الأدوات: مجموعات واضحة، أسماء مفهومة، بحث ---- */
-const META={view:['عرض','عارض PDF'],img:['تحويل','صور إلى PDF'],p2i:['تحويل','PDF إلى صور'],ocr:['تحويل','استخراج النص OCR'],
+const META={view:['عرض','عارض PDF'],img:['تحويل','صور إلى PDF'],p2i:['تحويل','PDF إلى صور'],ocr:['تحويل','استخراج النص OCR'],p2w:['تحويل','PDF إلى Word'],
  mrg:['تنظيم','دمج ملفات PDF'],spl:['تنظيم','تقسيم PDF'],org:['تنظيم','ترتيب الصفحات'],ext:['تنظيم','استخراج صفحات'],del:['تنظيم','حذف صفحات'],rot:['تنظيم','تدوير صفحات'],
  num:['تحسين','ترقيم الصفحات'],wm:['تحسين','علامة مائية'],sign:['تحسين','توقيع بخط اليد'],cmp:['تحسين','ضغط PDF'],lock:['أمان','حماية بكلمة سر'],unlock:['أمان','فك حماية الملف']};
 for(const k in META){if(T[k]){T[k].g=META[k][0];T[k].n=META[k][1]}}
 T.ext.d='انسخ صفحات محددة إلى ملف جديد، والملف الأصلي يبقى كما هو.';
 T.sign.d='ارسم توقيعك وضعه على الملف (توقيع مرسوم، وليس شهادة رقمية معتمدة).';
-{const order=['view','img','p2i','ocr','mrg','spl','org','ext','del','rot','num','wm','sign','cmp','lock','unlock'],c={...T};
+{const order=['view','img','p2i','p2w','ocr','mrg','spl','org','ext','del','rot','num','wm','sign','cmp','lock','unlock'],c={...T};
  for(const k in T)delete T[k];order.forEach(k=>T[k]=c[k]);T.scan=c.scan}
 buildNav=function(){
   let h='',g='';

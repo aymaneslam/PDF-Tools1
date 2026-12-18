@@ -165,3 +165,16 @@ dialog#bs{margin:auto 0 0;width:100%;max-width:100%;border-radius:28px 28px 0 0;
 .row .n,.row .n *{unicode-bidi:plaintext;text-align:start}
 .row .m{unicode-bidi:plaintext}
 main,.view{padding-bottom:96px}
+
+.hero{padding:6px 8px}.hsvg{display:block;width:100%;height:auto;max-height:170px}
+.hbeam{animation:hbeam 2.8s ease-in-out infinite}
+@keyframes hbeam{0%,100%{transform:translateY(26px)}50%{transform:translateY(116px)}}
+.hdoc{animation:hfloat 4s ease-in-out infinite}
+@keyframes hfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.hpx rect{animation:hpx 2.4s ease-in-out infinite}.hpx rect:nth-child(2){animation-delay:.5s}.hpx rect:nth-child(3){animation-delay:1s}.hpx rect:nth-child(4){animation-delay:1.5s}
+@keyframes hpx{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hbeam,.hdoc,.hpx rect{animation:none}.hbeam{transform:translateY(60px)}}
+.card.left{text-align:start}.card.left .seg{margin-top:8px}.card .sub{margin:6px 0;color:var(--mute);font-size:13px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;padding:8px 0;font-size:14px}.chk input{width:22px;height:22px;accent-color:var(--pri)}
+.btn.about{margin-top:6px}
+:root[dir=ltr] #back{transform:scaleX(-1)}

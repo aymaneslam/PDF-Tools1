@@ -3,9 +3,9 @@ const fname=n=>{const i=n.lastIndexOf('.');return i>0?esc(n.slice(0,i))+'<bdi di
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||[];localStorage.setItem(k,JSON.stringify(v))}catch(e){return []}};
 let flt='all',fo='',items=[],sel=new Set(),pend=new Map(),folders=[];
 const fileUrl=i=>'file/'+i;
-const folderOf=f=>(f.path||'').replace(/^Download\/(DigiScanner|PDF-Tools)\/?/,'').replace(/\/$/,'');
+const folderOf=f=>(f.path||'').replace(/^Download\/[^/]*\/?/,'').replace(/\/$/,'');
 const isPdf=f=>/\.pdf$/i.test(f.name);
-const dateOf=f=>f.date?new Date(f.date*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'';
+const dateOf=f=>f.date?new Date(f.date*1000).toLocaleDateString(document.documentElement.lang=='en'?'en-GB':'ar-EG',{day:'numeric',month:'short'}):'';
 const meta=f=>[sz(f.size),dateOf(f),folderOf(f)].filter(Boolean).map(esc).join(' · ');
 function rowHtml(f,full){
   const fav=store('fav').includes(f.id);
@@ -25,7 +25,7 @@ docList=function(){
   chips();draw();
 };
 function chips(){
-  $('#chips').innerHTML=[['all','الكل'],['recent','الأخيرة'],['fav','المفضلة']].map(([k,n])=>`<button data-f="${k}" class="${flt==k&&!fo?'on':''}">${n}</button>`).join('')+
+  $('#chips').innerHTML=[['all','الكل'],['recent','الحديثة'],['fav','المفضلة']].map(([k,n])=>`<button data-f="${k}" class="${flt==k&&!fo?'on':''}">${n}</button>`).join('')+
    folders.map(x=>`<button data-d="${esc(x)}" class="${fo==x?'on':''}">${icon('docs')} ${esc(x)}</button>`).join('');
 }
 function draw(){

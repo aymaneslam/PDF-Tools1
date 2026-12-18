@@ -5,12 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DigiScanner</title>
 <link rel="stylesheet" href="app.css">
+<script>try{if(localStorage.getItem("lang")=="en"){var d=document.documentElement;d.lang="en";d.dir="ltr"}}catch(e){}</script>
 </head>
 <body>
 <header><button id="back" aria-label="رجوع" hidden>→</button><img id="mark" src="img/cloud.png" alt="Digitriex"><h1 id="title">DigiScanner</h1><button id="mode" hidden></button><button id="gear" aria-label="الإعدادات"></button></header>
 <main>
  <section id="v_home">
-  <div class="hero"><em>أعمال أذكى. أثر أكبر.</em><b>أهلاً بك في DigiScanner</b><span>كل شيء يتم على جهازك، حتى بدون إنترنت.</span></div>
+  <div class="hero" dir="ltr"><svg class="hsvg" viewBox="0 0 320 150" role="img" aria-label="DigiScanner">
+   <defs>
+    <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1565ff"/></linearGradient>
+    <linearGradient id="hb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity="0"/><stop offset=".5" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient>
+    <clipPath id="hc"><rect x="198" y="26" width="84" height="104" rx="9"/></clipPath>
+   </defs>
+   <text x="14" y="66" font-size="29" font-weight="800" fill="#fff" font-family="inherit">Digi<tspan fill="#7dd3fc">Scanner</tspan></text>
+   <text x="15" y="90" font-size="11" font-weight="700" fill="#fff" fill-opacity=".72" letter-spacing="2.6" font-family="inherit">PDF · OCR · WORD</text>
+   <g font-family="inherit" font-size="10" font-weight="700">
+    <rect x="14" y="104" width="52" height="20" rx="10" fill="#ff8a00"/><text x="40" y="118" text-anchor="middle" fill="#0b1220">SCAN</text>
+    <rect x="72" y="104" width="52" height="20" rx="10" fill="#ffffff22" stroke="#7dd3fc88"/><text x="98" y="118" text-anchor="middle" fill="#fff">MERGE</text>
+    <rect x="130" y="104" width="52" height="20" rx="10" fill="#ffffff22" stroke="#7dd3fc88"/><text x="156" y="118" text-anchor="middle" fill="#fff">SIGN</text>
+   </g>
+   <g class="hdoc"><rect x="198" y="26" width="84" height="104" rx="9" fill="#f8fbff"/>
+    <rect x="208" y="38" width="44" height="7" rx="3.5" fill="#1565ff"/>
+    <rect x="208" y="52" width="62" height="4" rx="2" fill="#cbd5e1"/><rect x="208" y="61" width="54" height="4" rx="2" fill="#cbd5e1"/><rect x="208" y="70" width="60" height="4" rx="2" fill="#cbd5e1"/>
+    <rect x="208" y="84" width="64" height="34" rx="5" fill="url(#hg)" opacity=".9"/><path d="M210 114l16-16 12 11 8-8 22 13z" fill="#fff" opacity=".85"/><circle cx="256" cy="94" r="4" fill="#fff"/>
+    <g clip-path="url(#hc)"><rect class="hbeam" x="190" y="0" width="100" height="16" fill="url(#hb)"/></g>
+   </g>
+   <path d="M190 40V20q0-6 6-6h20M290 40V20q0-6-6-6h-20M190 116v20q0 6 6 6h20M290 116v20q0 6-6 6h-20" fill="none" stroke="#ff8a00" stroke-width="4" stroke-linecap="round"/>
+   <g class="hpx"><rect x="292" y="22" width="6" height="6" rx="1.5" fill="#38bdf8"/><rect x="302" y="32" width="5" height="5" rx="1.5" fill="#ff8a00"/><rect x="298" y="44" width="4" height="4" rx="1" fill="#1565ff"/><rect x="306" y="18" width="4" height="4" rx="1" fill="#7dd3fc"/></g>
+  </svg></div>
   <h3 class="sec">آخر الملفات</h3><ul id="recent"></ul>
   <h3 class="sec">أدوات سريعة</h3><div id="quick"></div>
   <button class="btn tel" data-go="tools">كل الأدوات</button>
@@ -38,6 +60,15 @@
   <ul id="docs"></ul>
   <div id="selbar" class="selbar" hidden></div>
  </section>
+ <section id="v_settings" hidden>
+  <div class="card left"><h2>اللغة</h2><div class="seg"><button data-lang-set="ar">العربية</button><button data-lang-set="en">English</button></div></div>
+  <div class="card left"><h2>المظهر</h2><div class="seg"><button data-theme-set="auto">تلقائي</button><button data-theme-set="light">فاتح</button><button data-theme-set="dark">غامق</button></div></div>
+  <div class="card left"><h2>مكان حفظ الملفات</h2><p class="sub" dir="ltr" id="sp"></p>
+   <p class="sub">تُحفظ الملفات داخل مجلد التنزيلات (Download). غيّر اسم المجلد كما تحب. ولحفظ نسخة في أي مكان آخر (Drive وغيره) فعّل الخيار التالي أو استخدم "تصدير" من قائمة الملف.</p>
+   <button class="btn tel" id="sp_edit">تغيير اسم المجلد</button>
+   <label class="chk"><input type="checkbox" id="sp_ask"><span>بعد كل حفظ، اسألني عن مكان نسخة إضافية</span></label></div>
+  <button class="btn tel about" data-go="about">عن التطبيق</button>
+ </section>
  <section id="v_about" hidden>
   <div class="card brandcard"><img src="img/digitriex.png" alt="Digitriex - Smarter Business. Greater Impact."><p>Created by Digitriex</p></div>
   <div class="card"><h2>DigiScanner</h2><p>الإصدار 1.0.0</p><p>تطبيق لتصوير المستندات وإدارة ملفات PDF والصور، وكل المعالجة تتم على جهازك.</p></div>
@@ -45,7 +76,6 @@
    <a class="btn wa" href="https://wa.me/201004080064">تواصل عبر WhatsApp</a>
    <a class="btn tel" href="tel:+201004080064">اتصال هاتفي</a>
    <a class="btn web" href="https://digitriex.lovable.app">موقع الشركة</a></div>
-  <div class="card"><h2>المظهر</h2><div class="seg"><button data-theme-set="auto">تلقائي</button><button data-theme-set="light">فاتح</button><button data-theme-set="dark">غامق</button></div></div>
   <footer dir="ltr">Developed with ❤️ by Digitriex<br>© 2026 Digitriex. All Rights Reserved.</footer>
  </section>
 </main>
@@ -68,7 +98,9 @@
 <script src="app.js"></script>
 <script src="ui.js"></script>
 <script src="more.js"></script>
+<script src="p2w.js"></script>
 <script src="library.js"></script>
 <script src="ux.js"></script>
+<script src="settings.js"></script>
 </body>
 </html>

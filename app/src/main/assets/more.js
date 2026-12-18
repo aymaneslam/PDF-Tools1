@@ -113,9 +113,9 @@ T.sign={g:'تحسين',n:'توقيع إلكتروني',d:'ارسم توقيعك 
   return out;}};
 
 /* OCR عربي وإنجليزي بدون إنترنت */
+const ocrWorker=lang=>{const u=p=>new URL(p,location.href).href;return Tesseract.createWorker(lang,1,{workerPath:u('lib/tess/worker.min.js'),corePath:u('lib/tess/'),langPath:u('lib/tess/lang'),gzip:false,cacheMethod:'none',workerBlobURL:false})};
 async function ocrRun(sources,lang,say){
-  const u=p=>new URL(p,location.href).href;
-  const w=await Tesseract.createWorker(lang,1,{workerPath:u('lib/tess/worker.min.js'),corePath:u('lib/tess/'),langPath:u('lib/tess/lang'),gzip:false,cacheMethod:'none',workerBlobURL:false});
+  const w=await ocrWorker(lang);
   try{
     let text='';
     const read=async(img,label)=>{say('قراءة '+label);text+=(await w.recognize(img)).data.text+'\n'};

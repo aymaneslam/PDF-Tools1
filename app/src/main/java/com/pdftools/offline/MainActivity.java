@@ -25,7 +25,9 @@ public class MainActivity extends ComponentActivity {
   private Uri outUri;
   private OutputStream out;
   private Uri exportFrom;
-  private static final String ROOT = Environment.DIRECTORY_DOWNLOADS + "/DigiScanner";
+  private String root() {
+    return Environment.DIRECTORY_DOWNLOADS + "/" + getSharedPreferences("cfg", MODE_PRIVATE).getString("root", "DigiScanner");
+  }
 
   private final ActivityResultLauncher<Intent> create = registerForActivityResult(
       new ActivityResultContracts.StartActivityForResult(), r -> {
@@ -167,7 +169,7 @@ public class MainActivity extends ComponentActivity {
       String[] cols = {MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.SIZE, MediaStore.Downloads.RELATIVE_PATH, MediaStore.Downloads.DATE_ADDED};
       String p = MediaStore.Downloads.RELATIVE_PATH;
       try (android.database.Cursor c = getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cols,
-          p + " LIKE ? OR " + p + " LIKE ?", new String[]{ROOT + "%", Environment.DIRECTORY_DOWNLOADS + "/PDF-Tools%"},
+          p + " LIKE ? OR " + p + " LIKE ?", new String[]{root() + "%", Environment.DIRECTORY_DOWNLOADS + "/DigiScanner%"},
           MediaStore.Downloads.DATE_ADDED + " DESC")) {
         while (c != null && c.moveToNext() && a.length() < 1000)
           a.put(new org.json.JSONObject().put("id", c.getString(0)).put("name", c.getString(1)).put("size", c.getLong(2)).put("path", c.getString(3)).put("date", c.getLong(4)));
@@ -176,7 +178,7 @@ public class MainActivity extends ComponentActivity {
     }
     private String folder(String name) {
       String f = name.replaceAll("[\\\\/:*?\"<>|]", "_").replace("..", "_").trim();
-      return f.isEmpty() ? ROOT : ROOT + "/" + f;
+      return f.isEmpty() ? root() : root() + "/" + f;
     }
     private boolean change(String id, String key, String value) {
       try {
@@ -305,6 +307,27 @@ public class MainActivity extends ComponentActivity {
         getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : light);
       });
     }
+    @JavascriptInterface public String getRoot() {
+      return getSharedPreferences("cfg", MODE_PRIVATE).getString("root", "DigiScanner");
+    }
+    @JavascriptInterface public boolean setRoot(String name) {
+      String n = name.replaceAll("[\\\\/:*?\"<>|]", "_").replace("..", "_").trim();
+      if (n.isEmpty()) return false;
+      getSharedPreferences("cfg", MODE_PRIVATE).edit().putString("root", n).apply();
+      return true;
+    }
+    @JavascriptInterface public void exportLast() {
+      runOnUiThread(() -> {
+        if (outUri == null) return;
+        exportFrom = outUri;
+        String name = "document";
+        try (android.database.Cursor c = getContentResolver().query(outUri, new String[]{MediaStore.Downloads.DISPLAY_NAME}, null, null, null)) {
+          if (c != null && c.moveToFirst()) name = c.getString(0);
+        }
+        create.launch(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(getContentResolver().getType(outUri)).putExtra(Intent.EXTRA_TITLE, name));
+      });
+    }
     @JavascriptInterface public void scan() {
       runOnUiThread(() -> {
         GmsDocumentScannerOptions o = new GmsDocumentScannerOptions.Builder()
@@ -321,7 +344,7 @@ public class MainActivity extends ComponentActivity {
       try {
         ContentValues v = new ContentValues();
         v.put(MediaStore.Downloads.DISPLAY_NAME, name);
-        v.put(MediaStore.Downloads.RELATIVE_PATH, ROOT);
+        v.put(MediaStore.Downloads.RELATIVE_PATH, root());
         v.put(MediaStore.Downloads.IS_PENDING, 1);
         outUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
         out = getContentResolver().openOutputStream(outUri);

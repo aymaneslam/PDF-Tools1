@@ -1,10 +1,10 @@
 /* التنقل، المظهر، وشاشة "عن التطبيق" */
-const views=['home','tool','docs','tools','about'];
+const views=['home','tool','docs','tools','settings','about'];
 function show(v){
   views.forEach(x=>$('#v_'+x).hidden=x!=v);
   $('#back').hidden=v=='home';$('#mark').hidden=v!='home';
   if(v=='docs')docList();
-  $('#title').textContent=v=='about'?'عن التطبيق':v=='tools'?'الأدوات':v=='docs'?'ملفاتي':v=='tool'?T[id].n:'DigiScanner';
+  $('#title').textContent=v=='about'?'عن التطبيق':v=='settings'?'الإعدادات':v=='tools'?'الأدوات':v=='docs'?'ملفاتي':v=='tool'?T[id].n:'DigiScanner';
   document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.go==(v=='tool'?'tools':v)));
   scrollTo(0,0);
 }
