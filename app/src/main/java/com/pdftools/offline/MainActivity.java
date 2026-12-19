@@ -307,6 +307,22 @@ public class MainActivity extends ComponentActivity {
         getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : light);
       });
     }
+    @JavascriptInterface public void shareText(String text) {
+      runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
+    }
+    @JavascriptInterface public void openUrl(String url) {
+      if (!url.startsWith("https://")) return;
+      runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { } });
+    }
+    @JavascriptInterface public void fullscreen(boolean on) {
+      if (android.os.Build.VERSION.SDK_INT < 30) return;
+      runOnUiThread(() -> {
+        android.view.WindowInsetsController c = getWindow().getInsetsController();
+        if (c == null) return;
+        if (on) { c.hide(android.view.WindowInsets.Type.systemBars()); c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); }
+        else c.show(android.view.WindowInsets.Type.systemBars());
+      });
+    }
     @JavascriptInterface public String getRoot() {
       return getSharedPreferences("cfg", MODE_PRIVATE).getString("root", "DigiScanner");
     }

@@ -64,13 +64,13 @@ window.onScan=async()=>{
 window.onScanError=m=>toast(/cancel/i.test(m||'')?'تم إلغاء التصوير':'تعذر فتح الماسح. حدّث خدمات Google Play وتأكد من الإنترنت أول مرة.',{ms:6000});
 
 /* ---- الأدوات: مجموعات واضحة، أسماء مفهومة، بحث ---- */
-const META={view:['عرض','عارض PDF'],img:['تحويل','صور إلى PDF'],p2i:['تحويل','PDF إلى صور'],ocr:['تحويل','استخراج النص OCR'],p2w:['تحويل','PDF إلى Word'],
+const META={view:['عرض','عارض PDF'],img:['تحويل','صور إلى PDF'],p2i:['تحويل','PDF إلى صور'],ocr:['تحويل','استخراج النص OCR'],p2w:['تحويل','PDF إلى Word'],p2x:['تحويل','PDF إلى Excel'],
  mrg:['تنظيم','دمج ملفات PDF'],spl:['تنظيم','تقسيم PDF'],org:['تنظيم','ترتيب الصفحات'],ext:['تنظيم','استخراج صفحات'],del:['تنظيم','حذف صفحات'],rot:['تنظيم','تدوير صفحات'],
  num:['تحسين','ترقيم الصفحات'],wm:['تحسين','علامة مائية'],sign:['تحسين','توقيع بخط اليد'],cmp:['تحسين','ضغط PDF'],lock:['أمان','حماية بكلمة سر'],unlock:['أمان','فك حماية الملف']};
 for(const k in META){if(T[k]){T[k].g=META[k][0];T[k].n=META[k][1]}}
 T.ext.d='انسخ صفحات محددة إلى ملف جديد، والملف الأصلي يبقى كما هو.';
 T.sign.d='ارسم توقيعك وضعه على الملف (توقيع مرسوم، وليس شهادة رقمية معتمدة).';
-{const order=['view','img','p2i','p2w','ocr','mrg','spl','org','ext','del','rot','num','wm','sign','cmp','lock','unlock'],c={...T};
+{const order=['view','img','p2i','p2w','p2x','ocr','mrg','spl','org','ext','del','rot','num','wm','sign','cmp','lock','unlock'],c={...T};
  for(const k in T)delete T[k];order.forEach(k=>T[k]=c[k]);T.scan=c.scan}
 buildNav=function(){
   let h='',g='';

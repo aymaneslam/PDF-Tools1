@@ -9,27 +9,6 @@ async function pageImage(doc,i,width){
   c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pg.cleanup();return c;
 }
 
-/* العارض: يرسم الصفحات الظاهرة فقط لتوفير الذاكرة */
-const V={doc:null,io:null,zoom:1};
-async function viewPdf(data,name){
-  closeViewer();
-  const doc=await pdfOpen(data);V.doc=doc;V.zoom=1;
-  $('#v_name').textContent=name;$('#viewer').hidden=false;
-  const box=$('#v_pages');box.style.setProperty('--z',1);
-  V.io=new IntersectionObserver(es=>es.forEach(async e=>{
-    const d=e.target;
-    if(!e.isIntersecting){d.replaceChildren();d.dataset.on='';return}
-    if(d.dataset.on)return;d.dataset.on=1;
-    const c=await pageImage(doc,+d.dataset.n,Math.min(1600,innerWidth*devicePixelRatio*1.5));
-    if(d.dataset.on){d.style.aspectRatio=c.width+'/'+c.height;d.replaceChildren(c)}
-  }),{root:box,rootMargin:'600px'});
-  for(let i=1;i<=doc.numPages;i++){const d=document.createElement('div');d.className='pg';d.dataset.n=i;box.append(d);V.io.observe(d)}
-}
-function closeViewer(){V.io?.disconnect();V.doc?.destroy();V.doc=V.io=null;$('#v_pages').replaceChildren();$('#viewer').hidden=true}
-$('#v_close').onclick=closeViewer;
-$('#v_in').onclick=()=>$('#v_pages').style.setProperty('--z',V.zoom=Math.min(3,V.zoom+.5));
-$('#v_out').onclick=()=>$('#v_pages').style.setProperty('--z',V.zoom=Math.max(1,V.zoom-.5));
-
 T.view={g:'PDF',n:'عارض PDF',d:'اعرض ملف PDF مع التكبير.',acc:'application/pdf',o:[],btn:'عرض الملف',
  async run(fs){await viewPdf(await ab(fs[0]),fs[0].name);return []}};
 
@@ -168,7 +147,7 @@ open=k=>{
 const listBase=list;
 list=()=>{listBase();if(id=='org')orgLoad(files[0]).catch(e=>say(e.message,'er'))};
 const backBase=window.goBack;
-window.goBack=()=>{if(!$('#viewer').hidden){closeViewer();return true}return backBase()};
+window.goBack=()=>{if(!$('#viewer').hidden){if(VW.edit)exitEdit();else closeViewer();return true}return backBase()};
 
 const paintMode=()=>$('#mode').innerHTML=icon(document.documentElement.dataset.theme=='dark'?'sun':'moon');
 $('#mode').onclick=()=>theme(document.documentElement.dataset.theme=='dark'?'light':'dark');
