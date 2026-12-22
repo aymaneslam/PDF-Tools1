@@ -13,6 +13,7 @@
  <section id="v_home">
   <div class="hero"><img class="banner" src="img/banner.webp" srcset="img/banner_s.webp 700w, img/banner.webp 1400w" sizes="100vw" width="1400" height="467" alt="DigiScanner" decoding="async" fetchpriority="high"></div>
   <h3 class="sec">آخر الملفات</h3><ul id="recent"></ul>
+  <h3 class="sec">آخر العمليات</h3><ul id="acts"></ul>
   <h3 class="sec">أدوات سريعة</h3><div id="quick"></div>
   <button class="btn tel" data-go="tools">كل الأدوات</button>
   <footer dir="ltr">Developed with ❤️ by Digitriex</footer>
@@ -59,7 +60,7 @@
  </section>
 </main>
 <div id="viewer" hidden>
- <div class="vh"><button id="v_close" aria-label="إغلاق">✕</button><b id="v_name"></b><button id="v_pg" class="pgb">1/1</button><button id="v_find" aria-label="بحث">⌕</button><button id="v_more" aria-label="المزيد">⋮</button></div>
+ <div class="vh"><button id="v_close" aria-label="إغلاق">✕</button><b id="v_name"></b><button id="v_pg" class="pgb">1/1</button><button id="v_ft" class="pgb" aria-label="أدوات الملف">أدوات ▾</button><button id="v_find" aria-label="بحث">⌕</button><button id="v_more" aria-label="المزيد">⋮</button></div>
  <div id="v_search" hidden><input id="v_q" placeholder="ابحث داخل الملف" autocomplete="off"><span id="v_cnt"></span><button id="v_prev" aria-label="السابق">▲</button><button id="v_next" aria-label="التالي">▼</button></div>
  <div id="v_pages"></div>
  <div id="v_sel" hidden><button data-s="copy">نسخ</button><button data-s="all">تحديد الكل</button><button data-s="word">كلمة</button><button data-s="sent">جملة</button><button data-s="para">فقرة</button><button data-s="hl">تمييز</button><button data-s="ul">تسطير</button><button data-s="st">شطب</button><button data-s="note">ملاحظة</button><button data-s="share">مشاركة</button><button data-s="tr">ترجمة</button><button data-s="web">بحث بالويب</button><button data-s="find">بحث بالملف</button><button data-s="x">✕</button></div>
@@ -88,8 +89,10 @@
 <script src="p2w.js"></script>
 <script src="p2x.js"></script>
 <script src="viewer.js"></script>
+<script src="vtools.js"></script>
 <script src="library.js"></script>
 <script src="ux.js"></script>
+<script src="activity.js"></script>
 <script src="settings.js"></script>
 </body>
 </html>

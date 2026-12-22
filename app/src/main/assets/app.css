@@ -227,3 +227,11 @@ dialog.px::backdrop{background:#000a}
 #viewer.full .vh,#viewer.full #v_search{display:none}#viewer.full #v_exit_full{display:block}
 .sw{display:inline-block;width:26px;height:26px;border-radius:13px;border:2px solid #8884;vertical-align:middle}
 dialog#bs .bsb:not(.list){flex-wrap:wrap}
+/* القص داخل العارض */
+.crp{position:absolute;border:2px solid #1565ff;box-shadow:0 0 0 9999px #0008;touch-action:none;z-index:6;pointer-events:none}
+.crp i{position:absolute;width:34px;height:34px;background:#1565ff;border:3px solid #fff;border-radius:50%;pointer-events:auto;touch-action:none}
+.crp i[data-h=tl]{left:-17px;top:-17px}.crp i[data-h=tr]{right:-17px;top:-17px}.crp i[data-h=bl]{left:-17px;bottom:-17px}.crp i[data-h=br]{right:-17px;bottom:-17px}
+#crbar{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;padding:12px;background:#0b1220;justify-content:center;flex-wrap:wrap}
+#crbar button{border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:700;background:#ffffff26;color:#fff}#crbar .pri{background:#ff8a00}
+#v_ft{font-size:14px!important}
+.act .opb{font-weight:700;color:var(--ink)}#acts{padding:0;margin:0 0 4px;list-style:none;display:flex;flex-direction:column;gap:8px}

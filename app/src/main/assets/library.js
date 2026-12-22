@@ -25,7 +25,7 @@ docList=function(){
   chips();draw();
 };
 function chips(){
-  $('#chips').innerHTML=[['all','الكل'],['recent','الحديثة'],['fav','المفضلة']].map(([k,n])=>`<button data-f="${k}" class="${flt==k&&!fo?'on':''}">${n}</button>`).join('')+
+  $('#chips').innerHTML=[['all','الكل'],['recent','الحديثة'],['fav','المفضلة'],['log','السجل']].map(([k,n])=>`<button data-f="${k}" class="${flt==k&&!fo?'on':''}">${n}</button>`).join('')+
    folders.map(x=>`<button data-d="${esc(x)}" class="${fo==x?'on':''}">${icon('docs')} ${esc(x)}</button>`).join('');
 }
 function draw(){
@@ -33,6 +33,7 @@ function draw(){
   let list=visible().filter(f=>f.name.toLowerCase().includes(q)&&(!fo||folderOf(f)==fo));
   if(!fo&&flt=='fav')list=list.filter(f=>fav.includes(f.id));
   if(!fo&&flt=='recent')list=rec.map(i=>list.find(f=>f.id==i)).filter(Boolean);
+  if(flt=='log'&&!fo){$('#docs').classList.remove('selecting');$('#selbar').hidden=true;$('#fab').hidden=!fabOn();$('#docs').innerHTML=actHtml(50);return}
   $('#docs').classList.toggle('selecting',sel.size>0);
   $('#docs').innerHTML=list.length?list.map(f=>rowHtml(f,true)).join(''):
    !visible().length?`<li class="empty"><i>${icon('file')}</i><b>لا توجد ملفات بعد</b><span>صوّر أول مستند أو استورد ملفاتك لتظهر هنا.</span><button class="go" data-a="scan">${icon('cam')} صوّر مستندًا</button></li>`

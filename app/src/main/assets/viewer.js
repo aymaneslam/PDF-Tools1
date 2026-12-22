@@ -445,7 +445,7 @@ async function burn(){
   return doc.save();
 }
 async function saveCopy(){
-  if(!VW.anns.length)return toast('لا توجد تعديلات أو تمييزات لحفظها');
+  if(!VW.anns.length&&!VW.dirty)return toast('لا توجد تعديلات أو تمييزات لحفظها');
   toast('جاري تجهيز الملف...',{ms:8000});
   try{const bytes=await burn(),base=VW.name.replace(/\.pdf$/i,'');await DL.save({filename:base+'_edited.pdf',data:new File([bytes],base+'_edited.pdf',{type:'application/pdf'})});toast('تم حفظ نسخة: '+base+'_edited.pdf')}
   catch(e){toast(humanError(e))}

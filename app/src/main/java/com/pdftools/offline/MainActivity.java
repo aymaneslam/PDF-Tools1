@@ -129,6 +129,39 @@ public class MainActivity extends ComponentActivity {
       }
     });
     web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    takeIncoming(getIntent());
+  }
+
+  @Override protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    setIntent(i);
+    if (takeIncoming(i)) js("window.onIncoming&&onIncoming()");
+  }
+
+  private String inName, inMime;
+  /** ينسخ الملف المُرسَل من تطبيق آخر (فتح بـ / مشاركة) إلى مجلد مؤقت ليقرأه الـ WebView */
+  private boolean takeIncoming(Intent i) {
+    if (i == null) return false;
+    String a = i.getAction();
+    Uri u = null;
+    if (Intent.ACTION_SEND.equals(a)) {
+      u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+    } else if (Intent.ACTION_VIEW.equals(a) || Intent.ACTION_EDIT.equals(a)) u = i.getData();
+    if (u == null) return false;
+    String mime = i.getType() != null ? i.getType() : getContentResolver().getType(u);
+    String name = null;
+    try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+      if (c != null && c.moveToFirst()) name = c.getString(0);
+    } catch (Exception ignored) {}
+    if (name == null || name.isEmpty()) name = u.getLastPathSegment() == null ? "document" : u.getLastPathSegment();
+    if (mime == null) mime = name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream";
+    try (InputStream in = getContentResolver().openInputStream(u)) {
+      File f = new File(new File(getCacheDir(), "scan"), "incoming.bin");
+      Files.copy(in, f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    } catch (Exception e) { return false; }
+    inName = name; inMime = mime;
+    i.setAction(Intent.ACTION_MAIN);
+    return true;
   }
 
   @Override protected void onDestroy() {
@@ -145,6 +178,12 @@ public class MainActivity extends ComponentActivity {
   private void error(Exception e) { js("onScanError(" + org.json.JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
 
   class Bridge {
+    @JavascriptInterface public String incoming() {
+      if (inName == null) return "";
+      String r = "{\"name\":" + org.json.JSONObject.quote(inName) + ",\"mime\":" + org.json.JSONObject.quote(inMime) + "}";
+      inName = null;
+      return r;
+    }
     @JavascriptInterface public void view() {
       runOnUiThread(() -> {
         if (outUri == null) return;

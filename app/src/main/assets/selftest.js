@@ -36,6 +36,7 @@ window.__st=1;
     await step('settings',async()=>{show('settings');await wait(200);if(!Android.setRoot('DigiScanner')||Android.getRoot()!=='DigiScanner')throw Error('root');await snap('settings')});
     await step('ocr',async()=>{const t=await ocrRun([img],'ara+eng',()=>{});if(!/DIGITRIEX/i.test(t))throw Error('text='+t)});
     await step('view',async()=>{await viewPdf(await ab(pdf),pdf.name);for(let i=0;i<40&&!$('.pg canvas');i++)await wait(250);if(!$('.pg canvas'))throw Error('no page');await snap('viewer');closeViewer()});
+    await step('vtools',async()=>{await viewPdf(await ab(pdf),pdf.name);for(let i=0;i<40&&!$('.pg canvas');i++)await wait(250);const n=VW.n;await mutate(d=>rotPage(d,0,90));if(!VW.dirty||VW.n!=n)throw Error('mutate');ACT.add('x.pdf','t');if(ACT.get()[0].n!='x.pdf')throw Error('act');VW.dirty=false;closeViewer(true)});
     const find=n=>JSON.parse(Android.list()).find(f=>f.name==n);
     await step('save',async()=>{await DL.save({filename:'st.pdf',data:pdf});if(!find('st.pdf'))throw Error('not listed')});
     await step('lock',async()=>{await crypt(new File([pdf],'st.pdf'),'1234',true);if(!find('st_locked.pdf'))throw Error('missing')});
